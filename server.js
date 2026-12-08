@@ -10,7 +10,7 @@ const PORT = process.env.PORT || 10000;
 const PUB = path.join(__dirname, "public");
 const db = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: /render\.com/.test(process.env.DATABASE_URL || "") ? { rejectUnauthorized: false } : false
+  ssl: /\.render\.com/.test(process.env.DATABASE_URL || "") ? { rejectUnauthorized: false } : false
 });
 
 webpush.setVapidDetails(
