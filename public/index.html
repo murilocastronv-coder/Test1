@@ -65,6 +65,26 @@ ol.steps li::before{content:counter(s);font:800 22px Unbounded;color:var(--red);
 ol.steps b{display:block}
 ol.steps p{margin:4px 0 0;color:var(--soft)}
 .foot{font-size:13px;color:var(--soft);margin-top:20px;text-align:center}
+.foot a{color:var(--soft)}
+nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{font-size:14px;padding:12px 4px}
+.auth{max-width:440px;margin:6px auto 0}
+.auth h2{font:600 24px/1.15 Unbounded;margin:0 0 6px}
+.auth p{color:var(--soft);margin:0 0 16px}
+.field{margin-bottom:12px}
+.field input{width:100%;font:16px Inter;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+.field input:focus{outline:2px solid var(--red);border-color:transparent}
+.err{color:var(--red);font-weight:600;min-height:1.5em;margin:4px 0 8px}
+.switch{background:none;border:0;color:var(--red);font:600 15px Inter;cursor:pointer;padding:10px 0;margin-top:6px}
+.hello{font-size:14px;color:var(--soft);margin:-10px 0 14px}
+.remind{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px;color:var(--soft)}
+.ok{color:light-dark(#11804a,#5fd39a);font-weight:600}
+.acc-row{padding:14px 0;border-top:1px solid var(--line)}
+.acc-row:first-child{border-top:0;padding-top:0}
+.acc-row b{display:block}
+.acc-row .row{margin-top:8px}
+.btn.danger{background:none;color:var(--red);border:1.5px solid var(--red)}
+input[type=date]{font:16px Inter;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -75,11 +95,16 @@ ol.steps p{margin:4px 0 0;color:var(--soft)}
     <div class="langs" id="langs"></div>
   </header>
   <p class="tag" id="tag"></p>
-  <nav id="tabs"></nav>
-  <section class="panel" id="v-reply"></section>
-  <section class="panel" id="v-profile" hidden></section>
-  <section class="panel" id="v-date" hidden></section>
-  <p class="foot" id="foot"></p>
+  <section class="panel auth" id="v-auth" hidden></section>
+  <div id="app" hidden>
+    <p class="hello" id="hello"></p>
+    <nav id="tabs"></nav>
+    <section class="panel" id="v-reply"></section>
+    <section class="panel" id="v-profile" hidden></section>
+    <section class="panel" id="v-date" hidden></section>
+    <section class="panel" id="v-account" hidden></section>
+  </div>
+  <p class="foot"><span id="foot"></span> · <a href="/privacy">Privacy</a></p>
 </div>
 
 <script>
@@ -90,21 +115,21 @@ lbl:"Cole a mensagem dela",ph:"Ex.: kkk você é sempre assim?",go:"Ver resposta
 quick:"Ou escolha a situação:",tap:"Toque numa resposta para copiar",copied:"Copiado ✓",
 mood:"Leitura:",tip:"Dica de print: no Android, abra o print, toque em Lens → Texto → Copiar e cole aqui.",
 pscore:["Perfil fraco","Dá pra melhorar","Perfil bom","Perfil matador"],pof:"itens ok",ptitle:"Marque o que seu perfil já tem",
-dtitle:"Do match ao encontro",dtitle2:"No encontro",foot:"Wingman · funciona offline depois de aberto · nada é enviado a lugar nenhum",
+dtitle:"Do match ao encontro",dtitle2:"No encontro",foot:"Wingman · as mensagens que você cola ficam só no seu celular",
 styles:["Provocador","Direto","Charmoso"]},
 fr:{tag:"Réponses prêtes, profil au top et le chemin jusqu'au rendez-vous. Sans IA.",tabs:["Répondre","Profil","Rendez-vous"],
 lbl:"Colle son message",ph:"Ex. : mdr t'es toujours comme ça ?",go:"Voir les réponses",clear:"Effacer",
 quick:"Ou choisis la situation :",tap:"Touche une réponse pour la copier",copied:"Copié ✓",
 mood:"Lecture :",tip:"Astuce capture : sur Android, ouvre la capture, touche Lens → Texte → Copier, puis colle ici.",
 pscore:["Profil faible","Peut mieux faire","Bon profil","Profil redoutable"],pof:"points ok",ptitle:"Coche ce que ton profil a déjà",
-dtitle:"Du match au rendez-vous",dtitle2:"Pendant le rendez-vous",foot:"Wingman · marche hors ligne une fois ouvert · rien n'est envoyé nulle part",
+dtitle:"Du match au rendez-vous",dtitle2:"Pendant le rendez-vous",foot:"Wingman · les messages que tu colles restent sur ton téléphone",
 styles:["Taquin","Direct","Charmeur"]},
 en:{tag:"Ready-made replies, a sharper profile and the road to the date. No AI.",tabs:["Reply","Profile","Date"],
 lbl:"Paste her message",ph:"E.g. haha are you always like this?",go:"Get replies",clear:"Clear",
 quick:"Or pick the situation:",tap:"Tap a reply to copy it",copied:"Copied ✓",
 mood:"Read:",tip:"Screenshot tip: on Android open the screenshot, tap Lens → Text → Copy, then paste here.",
 pscore:["Weak profile","Room to improve","Good profile","Killer profile"],pof:"items done",ptitle:"Tick what your profile already has",
-dtitle:"From match to date",dtitle2:"On the date",foot:"Wingman · works offline once opened · nothing is sent anywhere",
+dtitle:"From match to date",dtitle2:"On the date",foot:"Wingman · messages you paste stay on your phone",
 styles:["Teasing","Direct","Charming"]}
 };
 
@@ -250,7 +275,20 @@ function renderReply(){
   $("clr").onclick=()=>{txt="";cur=null;renderReply()};
   document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cur=C.find(c=>c.id===b.dataset.c);txt="";renderReply()});
   document.querySelectorAll(".me").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.r)}catch(e){}
-    const sm=b.querySelector("small"),o=sm.textContent;b.classList.add("copied");sm.textContent=t.copied;setTimeout(()=>{b.classList.remove("copied");sm.textContent=o},1400)});
+    const sm=b.querySelector("small"),o=sm.textContent;b.classList.add("copied");sm.textContent=t.copied;setTimeout(()=>{b.classList.remove("copied");sm.textContent=o},1400);
+    showRemind()});
+}
+function showRemind(){
+  const a=A[L];let el=$("remind");
+  if(!el){el=document.createElement("div");el.id="remind";el.className="remind";$("v-reply").appendChild(el)}
+  el.innerHTML=`<span>${a.remindQ}</span>${[[60,"1h"],[180,"3h"],[1440,a.tomorrow]].map(([m,l])=>`<button class="chip" data-m="${m}">${l}</button>`).join("")}`;
+  el.querySelectorAll("button").forEach(b=>b.onclick=async()=>{
+    const r=await remind(+b.dataset.m,"reply");el.innerHTML=r?`<span class="ok">${a.remindOk}</span>`:`<span>${a.needPush}</span>`;
+  });
+}
+async function remind(minutes,kind){
+  if(!pushOn){const ok=await enablePush();if(!ok)return false}
+  const r=await api("/api/remind",{minutes,kind});return !!(r&&r.ok);
 }
 
 function renderProfile(){
@@ -265,22 +303,115 @@ function renderProfile(){
 
 function renderDate(){
   const t=T[L],li=a=>a.map(s=>`<li><div><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div></li>`).join("");
-  $("v-date").innerHTML=`<h3 style="margin-top:0">${t.dtitle}</h3><ol class="steps">${li(D[L])}</ol><h3>${t.dtitle2}</h3><ol class="steps">${li(D2[L])}</ol>`;
+  const a=A[L];
+  $("v-date").innerHTML=`<div class="acc-row" style="padding-top:0"><b>${a.dateQ}</b><div class="row"><input type="date" id="ddate"><button class="btn" id="dset">${a.dateBtn}</button></div><div id="dmsg" class="remind"></div></div>
+  <h3>${t.dtitle}</h3><ol class="steps">${li(D[L])}</ol><h3>${t.dtitle2}</h3><ol class="steps">${li(D2[L])}</ol>`;
+  $("dset").onclick=async()=>{
+    const v=$("ddate").value;if(!v)return;const [y,mo,d]=v.split("-").map(Number);
+    let due=new Date(y,mo-1,d-1,11,0);if(due<new Date())due=new Date(Date.now()+60e3);
+    const ok=await remind(Math.max(1,Math.round((due-Date.now())/60e3)),"date");
+    $("dmsg").innerHTML=ok?`<span class="ok">${a.dateOk}</span>`:`<span>${a.needPush}</span>`;
+  };
+}
+
+function renderAccount(){
+  const a=A[L];
+  $("v-account").innerHTML=`<div class="acc-row"><b>${esc(me.name)}</b><span style="color:var(--soft)">${esc(me.email)}</span></div>
+  <div class="acc-row"><b>${a.notifs}</b><span style="color:var(--soft)">${pushOn?a.notifsOn:a.notifsInfo}</span>
+    <div class="row">${pushOn?`<span class="ok">✓ ${a.active}</span>`:`<button class="btn" id="pon">${a.enable}</button>`}</div><div id="pmsg" class="remind"></div></div>
+  <div class="acc-row"><div class="row"><button class="btn ghost" id="out">${a.logout}</button><button class="btn danger" id="del">${a.del}</button></div><div id="delc" class="remind"></div></div>`;
+  const p=$("pon");if(p)p.onclick=async()=>{const ok=await enablePush();if(ok)renderAccount();else $("pmsg").textContent=a.pushFail};
+  $("out").onclick=async()=>{await api("/api/logout",{});setToken(null);boot()};
+  $("del").onclick=()=>{$("delc").innerHTML=`<span>${a.delSure}</span><button class="btn danger" id="delyes">${a.delYes}</button>`;
+    $("delyes").onclick=async()=>{await api("/api/account",null,"DELETE");setToken(null);boot()}};
+}
+
+/* ---------- accounts ---------- */
+const A={
+pt:{signup:"Criar conta",login:"Entrar",name:"Seu nome",email:"E-mail",pass:"Senha (mín. 6)",hi:"Bem-vindo ao Wingman",sub:"Crie sua conta pra salvar seu idioma e receber lembretes.",subL:"Bom te ver de volta.",haveAcc:"Já tenho conta",noAcc:"Criar uma conta nova",
+ err:{name:"Coloque seu nome.",email:"E-mail inválido.",password:"A senha precisa de 6 caracteres ou mais.",exists:"Esse e-mail já tem conta. Entre.",wrong:"E-mail ou senha errados.",too_many:"Muitas tentativas. Espere uns minutos.",net:"Sem conexão. Tente de novo."},
+ hello:"Fala, ",acc:"Conta",notifs:"Notificações",notifsInfo:"Lembretes pra checar a resposta dela, véspera do encontro e um toque quando você some.",notifsOn:"Você recebe lembretes e um toque se ficar uns dias sem abrir.",enable:"Ativar notificações",active:"Ativas",pushFail:"Não deu. Libere as notificações do Wingman nas configurações do celular.",
+ logout:"Sair",del:"Apagar conta",delSure:"Apagar tudo de vez?",delYes:"Sim, apagar",
+ remindQ:"Me lembra de ver se ela respondeu:",tomorrow:"amanhã",remindOk:"Lembrete marcado ✓",needPush:"Ative as notificações na aba Conta.",
+ dateQ:"Marcou encontro? Te lembro na véspera.",dateBtn:"Lembrar",dateOk:"Te aviso na véspera às 11h ✓"},
+fr:{signup:"Créer un compte",login:"Se connecter",name:"Ton prénom",email:"E-mail",pass:"Mot de passe (6 min.)",hi:"Bienvenue sur Wingman",sub:"Crée ton compte pour garder ta langue et recevoir des rappels.",subL:"Content de te revoir.",haveAcc:"J'ai déjà un compte",noAcc:"Créer un nouveau compte",
+ err:{name:"Mets ton prénom.",email:"E-mail invalide.",password:"6 caractères minimum.",exists:"Cet e-mail a déjà un compte. Connecte-toi.",wrong:"E-mail ou mot de passe incorrect.",too_many:"Trop d'essais. Attends quelques minutes.",net:"Pas de connexion. Réessaie."},
+ hello:"Salut ",acc:"Compte",notifs:"Notifications",notifsInfo:"Rappels pour voir si elle a répondu, veille du rendez-vous, et un petit signal si tu disparais.",notifsOn:"Tu reçois tes rappels et un signal après quelques jours sans ouvrir.",enable:"Activer les notifications",active:"Actives",pushFail:"Impossible. Autorise les notifications de Wingman dans les réglages du téléphone.",
+ logout:"Se déconnecter",del:"Supprimer le compte",delSure:"Tout supprimer définitivement ?",delYes:"Oui, supprimer",
+ remindQ:"Rappelle-moi de voir si elle a répondu :",tomorrow:"demain",remindOk:"Rappel prévu ✓",needPush:"Active les notifications dans l'onglet Compte.",
+ dateQ:"Rendez-vous calé ? Je te le rappelle la veille.",dateBtn:"Rappeler",dateOk:"Je te préviens la veille à 11 h ✓"},
+en:{signup:"Create account",login:"Log in",name:"Your name",email:"Email",pass:"Password (6+)",hi:"Welcome to Wingman",sub:"Create your account to keep your language and get reminders.",subL:"Good to see you again.",haveAcc:"I already have an account",noAcc:"Create a new account",
+ err:{name:"Add your name.",email:"Invalid email.",password:"Password needs 6+ characters.",exists:"That email already has an account. Log in.",wrong:"Wrong email or password.",too_many:"Too many tries. Wait a few minutes.",net:"No connection. Try again."},
+ hello:"Hey ",acc:"Account",notifs:"Notifications",notifsInfo:"Reminders to check her reply, the day before your date, and a nudge if you go quiet.",notifsOn:"You'll get reminders and a nudge after a few days away.",enable:"Turn on notifications",active:"On",pushFail:"Couldn't. Allow Wingman notifications in your phone settings.",
+ logout:"Log out",del:"Delete account",delSure:"Delete everything for good?",delYes:"Yes, delete",
+ remindQ:"Remind me to check if she replied:",tomorrow:"tomorrow",remindOk:"Reminder set ✓",needPush:"Turn on notifications in the Account tab.",
+ dateQ:"Got a date? I'll remind you the day before.",dateBtn:"Remind me",dateOk:"I'll ping you the day before at 11am ✓"}
+};
+let token=null,me=null,pushOn=false,mode="signup";
+try{token=localStorage.getItem("wm-token")}catch(e){}
+function setToken(t){token=t;try{t?localStorage.setItem("wm-token",t):localStorage.removeItem("wm-token")}catch(e){}}
+async function api(path,data,method){
+  try{
+    const r=await fetch(path,{method:method||(data?"POST":"GET"),headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:data?JSON.stringify(data):undefined});
+    const j=await r.json().catch(()=>({}));if(r.status===401&&token&&!path.includes("login")){setToken(null);me=null;boot();}
+    return r.ok?j:{error:j.error||"server"};
+  }catch(e){return{error:"net"}}
+}
+function renderAuth(){
+  const a=A[L],s=mode==="signup";
+  $("v-auth").innerHTML=`<h2>${s?a.hi:a.login}</h2><p>${s?a.sub:a.subL}</p>
+  <form id="af" novalidate>
+   ${s?`<div class="field"><label for="an">${a.name}</label><input id="an" autocomplete="given-name" required></div>`:""}
+   <div class="field"><label for="ae">${a.email}</label><input id="ae" type="email" autocomplete="email" required></div>
+   <div class="field"><label for="ap">${a.pass}</label><input id="ap" type="password" autocomplete="${s?"new-password":"current-password"}" required></div>
+   <div class="err" id="aerr"></div>
+   <button class="btn" style="width:100%">${s?a.signup:a.login}</button>
+  </form><button class="switch" id="asw">${s?a.haveAcc:a.noAcc}</button>`;
+  $("asw").onclick=()=>{mode=s?"login":"signup";renderAuth()};
+  $("af").onsubmit=async e=>{e.preventDefault();$("aerr").textContent="";
+    const body={email:$("ae").value,password:$("ap").value,lang:L};if(s)body.name=$("an").value;
+    const r=await api(s?"/api/signup":"/api/login",body);
+    if(r.error){$("aerr").textContent=a.err[r.error]||a.err.net;return}
+    setToken(r.token);me=r.user;L=me.lang;saveLang();showApp();
+  };
+}
+function saveLang(){try{localStorage.setItem("wm-lang",L)}catch(e){}}
+
+/* ---------- push ---------- */
+const b64=s=>{const p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function checkPush(){
+  try{const reg=await navigator.serviceWorker.ready;pushOn=!!(await reg.pushManager.getSubscription())&&Notification.permission==="granted"}catch(e){pushOn=false}
+}
+async function enablePush(){
+  try{
+    if(!("serviceWorker" in navigator)||!("PushManager" in window))return false;
+    if(await Notification.requestPermission()!=="granted")return false;
+    const reg=await navigator.serviceWorker.ready;const {key}=await api("/api/vapid");
+    const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)});
+    const r=await api("/api/push/subscribe",{sub:sub.toJSON()});pushOn=!!r.ok;return pushOn;
+  }catch(e){return false}
+}
+function showApp(){$("v-auth").hidden=true;$("app").hidden=false;checkPush().then(()=>{if(tab==="account")renderAccount()});render()}
+async function boot(){
+  if(token){const r=await api("/api/me");if(r.user){me=r.user;L=me.lang;saveLang();return showApp()}}
+  me=null;$("app").hidden=true;$("v-auth").hidden=false;render();
 }
 
 function render(){
   const t=T[L];document.documentElement.lang=L;
   $("langs").innerHTML=["pt","fr","en"].map(l=>`<button class="${l===L?"on":""}" data-l="${l}">${l.toUpperCase()}</button>`).join("");
-  $("langs").querySelectorAll("button").forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem("wm-lang",L)}catch(e){}render()});
+  $("langs").querySelectorAll("button").forEach(b=>b.onclick=()=>{L=b.dataset.l;saveLang();if(me){me.lang=L;api("/api/lang",{lang:L})}render()});
   $("tag").textContent=t.tag;$("foot").textContent=t.foot;
-  const ids=["reply","profile","date"];
-  $("tabs").innerHTML=ids.map((id,i)=>`<button class="${id===tab?"on":""}" data-t="${id}">${t.tabs[i]}</button>`).join("");
+  if(!me){renderAuth();return}
+  $("hello").textContent=A[L].hello+me.name+" 👊";
+  const ids=["reply","profile","date","account"],names=[...t.tabs,A[L].acc];
+  $("tabs").innerHTML=ids.map((id,i)=>`<button class="${id===tab?"on":""}" data-t="${id}">${names[i]}</button>`).join("");
   $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
   ids.forEach(id=>$("v-"+id).hidden=id!==tab);
-  renderReply();renderProfile();renderDate();
+  renderReply();renderProfile();renderDate();renderAccount();
 }
 txt="kkk você é sempre assim?";cur=detect(txt);
-render();
+boot();
 }
 </script>
 

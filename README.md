@@ -1,4 +1,8 @@
 # Wingman
-App web instalável (PWA) em PT / FR / EN. Sem IA.
-Render: static site, publish path `public`, sem build.
-Toda vez que algo é enviado pra este branch, o Render publica e o app no celular se atualiza sozinho.
+App de respostas prontas para conversas (PT / FR / EN). Sem IA.
+
+- `server.js`: servidor Node (contas, idioma por conta, notificações push, lembretes). Banco Postgres no Render.
+- `public/`: o app (PWA instalável, atualiza sozinho a cada deploy).
+- `android/`: projeto Android (Trusted Web Activity) que abre o app do Render. Gerado pelo GitHub Actions em APK + AAB.
+
+Env no Render: DATABASE_URL, VAPID_PUBLIC, VAPID_PRIVATE, CONTACT_EMAIL.
