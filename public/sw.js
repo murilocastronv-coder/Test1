@@ -1,13 +1,13 @@
 // Network first: every time the app opens online it gets the latest version from Render.
 // Offline, it falls back to the last saved copy. Also shows push notifications.
-const CACHE = "wingman-v2";
+const CACHE = "wingman-v3";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.pathname.startsWith("/api/")) return;
+  if (e.request.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/")) return;
   e.respondWith(
     fetch(e.request, { cache: "no-store" }).then(r => {
       if (r.ok && u.origin === location.origin) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }

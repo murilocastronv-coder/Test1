@@ -40,6 +40,9 @@ textarea:focus{outline:2px solid var(--red);border-color:transparent}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .btn{border:0;background:var(--red);color:#fff;font:600 16px Inter;padding:12px 20px;border-radius:999px;cursor:pointer;min-height:46px}
 .btn.ghost{background:var(--peach);color:var(--ink)}
+.shot{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--ink);color:var(--bg);font:600 17px Inter;padding:16px;border-radius:18px;cursor:pointer;margin-bottom:14px;min-height:56px}
+.shot input{display:none}
+.ocrmsg{font-size:14px;color:var(--soft);margin:-6px 0 12px;min-height:1em}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px Inter;padding:8px 12px;border-radius:999px;cursor:pointer;min-height:38px}
 .chip:hover,.btn:hover{filter:brightness(1.07)}
@@ -113,21 +116,21 @@ const T={
 pt:{tag:"Respostas prontas, perfil afiado e o caminho até o encontro. Sem IA.",tabs:["Responder","Perfil","Encontro"],
 lbl:"Cole a mensagem dela",ph:"Ex.: kkk você é sempre assim?",go:"Ver respostas",clear:"Limpar",
 quick:"Ou escolha a situação:",tap:"Toque numa resposta para copiar",copied:"Copiado ✓",
-mood:"Leitura:",tip:"Dica de print: no Android, abra o print, toque em Lens → Texto → Copiar e cole aqui.",
+mood:"Leitura:",tip:"Tire um print da conversa e toque em “Enviar print”. Eu leio a última mensagem dela e te dou a resposta.",shot:"📷 Enviar print",reading:"Lendo o print…",loadingOcr:"Preparando leitor (só na 1ª vez)…",fromShot:"Li do print (dá pra corrigir):",noText:"Não consegui ler a mensagem. Tente um print mais nítido ou cole o texto.",
 pscore:["Perfil fraco","Dá pra melhorar","Perfil bom","Perfil matador"],pof:"itens ok",ptitle:"Marque o que seu perfil já tem",
 dtitle:"Do match ao encontro",dtitle2:"No encontro",foot:"Wingman · as mensagens que você cola ficam só no seu celular",
 styles:["Provocador","Direto","Charmoso"]},
 fr:{tag:"Réponses prêtes, profil au top et le chemin jusqu'au rendez-vous. Sans IA.",tabs:["Répondre","Profil","Rendez-vous"],
 lbl:"Colle son message",ph:"Ex. : mdr t'es toujours comme ça ?",go:"Voir les réponses",clear:"Effacer",
 quick:"Ou choisis la situation :",tap:"Touche une réponse pour la copier",copied:"Copié ✓",
-mood:"Lecture :",tip:"Astuce capture : sur Android, ouvre la capture, touche Lens → Texte → Copier, puis colle ici.",
+mood:"Lecture :",tip:"Fais une capture de la conversation et touche « Envoyer la capture ». Je lis son dernier message et je te donne la réponse.",shot:"📷 Envoyer la capture",reading:"Lecture de la capture…",loadingOcr:"Préparation du lecteur (1re fois seulement)…",fromShot:"Lu sur la capture (tu peux corriger) :",noText:"Impossible de lire le message. Essaie une capture plus nette ou colle le texte.",
 pscore:["Profil faible","Peut mieux faire","Bon profil","Profil redoutable"],pof:"points ok",ptitle:"Coche ce que ton profil a déjà",
 dtitle:"Du match au rendez-vous",dtitle2:"Pendant le rendez-vous",foot:"Wingman · les messages que tu colles restent sur ton téléphone",
 styles:["Taquin","Direct","Charmeur"]},
 en:{tag:"Ready-made replies, a sharper profile and the road to the date. No AI.",tabs:["Reply","Profile","Date"],
 lbl:"Paste her message",ph:"E.g. haha are you always like this?",go:"Get replies",clear:"Clear",
 quick:"Or pick the situation:",tap:"Tap a reply to copy it",copied:"Copied ✓",
-mood:"Read:",tip:"Screenshot tip: on Android open the screenshot, tap Lens → Text → Copy, then paste here.",
+mood:"Read:",tip:"Screenshot the chat and tap “Send screenshot”. I read her last message and give you the reply.",shot:"📷 Send screenshot",reading:"Reading screenshot…",loadingOcr:"Preparing reader (first time only)…",fromShot:"Read from screenshot (you can fix it):",noText:"Couldn't read the message. Try a sharper screenshot or paste the text.",
 pscore:["Weak profile","Room to improve","Good profile","Killer profile"],pof:"items done",ptitle:"Tick what your profile already has",
 dtitle:"From match to date",dtitle2:"On the date",foot:"Wingman · messages you paste stay on your phone",
 styles:["Teasing","Direct","Charming"]}
@@ -141,7 +144,7 @@ r:{pt:["Tranquilo, valeu pela sinceridade. Boa sorte pra você 👊","Entendido.
 fr:["Pas de souci, merci d'être franche. Bonne continuation 👊","Compris. C'était sympa, prends soin de toi.","Aucun problème. Je te souhaite le meilleur ✌️"],
 en:["All good, thanks for being honest. Take care 👊","Got it. Nice talking to you, take care.","No problem. Wish you the best ✌️"]},
 note:{pt:"Não ela é não. Responda com classe e saia. Insistir queima sua imagem e é desrespeito.",fr:"Non, c'est non. Réponds avec classe et passe à autre chose. Insister, c'est irrespectueux.",en:"No means no. Reply with class and move on. Pushing is disrespectful and kills your image."}},
-{id:"yes",k:["bora","vamos sim","pode ser","topo","claro","quando","onde","d accord","ok pour","avec plaisir","quand","ou ca","carrement","sure","sounds good","lets do","when","where","im in","why not","pourquoi pas","por que nao"],
+{id:"yes",k:["bora","vamos sim","pode ser","topo","claro","quando seria","que dia","onde a gente","d accord","ok pour","avec plaisir","quel jour","on se retrouve ou","carrement","sure","sounds good","lets do","what day","where should we","im in","why not","pourquoi pas","por que nao"],
 n:{pt:"Ela topou sair",fr:"Elle est partante",en:"She said yes"},
 r:{pt:["Fechado. Quinta às 19h no [lugar]? Já tô vendo você perdendo no papo 😏","Perfeito. Quinta 19h no [lugar]. Me passa teu número que eu confirmo.","Boa. Vai ser leve: um drink no [lugar], quinta 19h. Combinado?"],
 fr:["Parfait. Jeudi 19h au [lieu] ? Prépare-toi à perdre au jeu de la répartie 😏","Top. Jeudi 19h au [lieu]. Donne-moi ton numéro, je confirme.","Super. Un verre tranquille au [lieu], jeudi 19h. Ça te va ?"],
@@ -244,6 +247,170 @@ fr:[["Arrive à l'heure et bien habillé","Parfum léger, tenue propre, ongles f
 en:[["Be on time and well dressed","Light cologne, clean clothes, clean nails."],["Listen more than you talk","Ask questions and remember what she texted."],["Phone in your pocket","Full attention is the real charm."],["Read the signals","She leans in, laughs, touches your arm, holds eye contact: she's into it. If she pulls back or answers short, slow down."],["Ask before you make a move","“Can I kiss you?” is confident, not weak. Anything beyond that is her call, and a no ends it."],["After the date","Text the same day: “Loved tonight. Again soon?”"]]
 };
 
+let fromShot=false,ocrWorker=null,ocrLang=null;
+/* ---------- screenshot reading (on-device text recognition, no AI) ---------- */
+function loadScript(src){return new Promise((ok,bad)=>{if(window.Tesseract)return ok();const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=bad;document.head.appendChild(sc)})}
+async function prepImage(file){
+  const img=await createImageBitmap(file);const scale=img.width<1000?2:1;
+  const c=document.createElement("canvas");c.width=img.width*scale;c.height=img.height*scale;
+  const x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;let sum=0;
+  for(let i=0;i<p.length;i+=4){const g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=p[i+1]=p[i+2]=g;sum+=g}
+  if(sum/(p.length/4)<110)for(let i=0;i<p.length;i+=4){p[i]=p[i+1]=p[i+2]=255-p[i]}
+  x.putImageData(d,0,0);return c;
+}
+function herLastMessage(lines,W,H){
+  const clean=s=>s.replace(/\b\d{1,2}[:h]\d{2}\b/gi,"").replace(/\b(visto|lu|vu|seen|read|lida|entregue|delivered|envoy[eé])\b.*$/i,"").replace(/[|_~<>]/g,"").replace(/\s+/g," ").trim();
+  const ok=lines.filter(l=>l.confidence>35&&l.bbox.y0>H*.1&&l.bbox.y1<H*.9&&/[\p{L}]{2}/u.test(l.text)).map(l=>({...l,t:clean(l.text)})).filter(l=>l.t.length>0);
+  if(!ok.length)return "";
+  const left=ok.filter(l=>l.bbox.x0<W*.2&&!(l.bbox.x1>W*.85&&l.bbox.x0>W*.15));
+  const pool=left.length?left:ok;
+  const groups=[];let g=[];
+  for(const l of pool){const prev=g[g.length-1];const lh=prev?prev.bbox.y1-prev.bbox.y0:0;
+    if(prev&&l.bbox.y0-prev.bbox.y1>Math.max(14,lh*1.2)){groups.push(g);g=[]}g.push(l)}
+  if(g.length)groups.push(g);
+  return groups[groups.length-1].map(l=>l.t).join(" ").trim();
+}
+async function getWorker(){
+  await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+  const lang={pt:"por",fr:"fra",en:"eng"}[L];
+  if(!ocrWorker||ocrLang!==lang){if(ocrWorker)await ocrWorker.terminate();ocrWorker=await Tesseract.createWorker(lang);ocrLang=lang}
+  return ocrWorker;
+}
+/* ---------- profile screenshot analysis: light, sharpness, contrast, faces, bio text ---------- */
+const PA={
+pt:{btn:"📷 Enviar print do seu perfil",help:"Mande 1 a 6 prints do seu perfil (fotos e bio). Eu meço luz, nitidez, contraste, rostos e leio sua bio.",working:"Analisando…",score:"Nota do perfil",good:"Tá bom",fix:"Melhorar",manual:"Checklist manual (o que a análise não vê)",again:"Analisar outros prints",
+ dark:"Foto escura. Tire de dia, perto de janela ou na rua.",bright:"Foto estourada de luz. Evite sol forte de frente ou flash.",blur:"Foto sem nitidez. Limpe a câmera e use a câmera traseira.",flat:"Foto sem contraste, parece lavada ou com filtro. Use luz natural sem filtro.",
+ noface:"Não encontrei um rosto claro. A 1ª foto precisa mostrar seu rosto de perto.",group:"Foto em grupo. Ela não sabe quem é você. Deixe grupo pra depois da 3ª foto.",
+ nobio:"Bio vazia ou curta demais. Escreva 1–2 frases com algo que puxe assunto.",longbio:"Bio longa demais. Corte pra no máximo 3 linhas.",neg:"Bio com negatividade (“sem drama”, “não quero”…). Tire, soa amargo.",hook:"Bio sem gancho. Termine com uma pergunta ou desafio: “Me prova que existe pizza melhor que a de Bayonne.”",
+ okLight:"Luz boa",okSharp:"Fotos nítidas",okFace:"Rosto visível",okBio:"Bio com bom tamanho",okHook:"Bio com gancho",okClean:"Bio sem negatividade",nofacecheck:"Seu celular não permite detectar rostos aqui; confira no checklist.",photos:"prints"},
+fr:{btn:"📷 Envoyer une capture de ton profil",help:"Envoie 1 à 6 captures de ton profil (photos et bio). Je mesure lumière, netteté, contraste, visages et je lis ta bio.",working:"Analyse…",score:"Note du profil",good:"OK",fix:"À améliorer",manual:"Checklist manuelle (ce que l'analyse ne voit pas)",again:"Analyser d'autres captures",
+ dark:"Photo sombre. Prends-la de jour, près d'une fenêtre ou dehors.",bright:"Photo surexposée. Évite le soleil de face ou le flash.",blur:"Photo floue. Nettoie l'objectif, utilise la caméra arrière.",flat:"Photo sans contraste, délavée ou filtrée. Lumière naturelle, sans filtre.",
+ noface:"Aucun visage net trouvé. La 1re photo doit montrer ton visage de près.",group:"Photo de groupe. Elle ne sait pas qui tu es. Garde ça après la 3e photo.",
+ nobio:"Bio vide ou trop courte. Écris 1–2 phrases qui lancent la conversation.",longbio:"Bio trop longue. 3 lignes max.",neg:"Bio négative (« pas de prise de tête »…). Enlève, ça fait aigri.",hook:"Bio sans accroche. Finis par une question ou un défi : « Prouve-moi qu'il existe meilleur que le jambon de Bayonne. »",
+ okLight:"Bonne lumière",okSharp:"Photos nettes",okFace:"Visage visible",okBio:"Bio de bonne taille",okHook:"Bio avec accroche",okClean:"Bio sans négatif",nofacecheck:"Ton téléphone ne permet pas de détecter les visages ici ; vérifie dans la checklist.",photos:"captures"},
+en:{btn:"📷 Send a screenshot of your profile",help:"Send 1 to 6 screenshots of your profile (photos and bio). I measure light, sharpness, contrast, faces and read your bio.",working:"Analyzing…",score:"Profile score",good:"Good",fix:"Improve",manual:"Manual checklist (what the scan can't see)",again:"Analyze other screenshots",
+ dark:"Dark photo. Shoot in daylight, by a window or outside.",bright:"Overexposed photo. Avoid harsh sun in your face or flash.",blur:"Blurry photo. Clean the lens and use the back camera.",flat:"Flat, washed-out or filtered photo. Natural light, no filter.",
+ noface:"No clear face found. Photo 1 must show your face up close.",group:"Group photo. She can't tell which one is you. Keep groups after photo 3.",
+ nobio:"Bio empty or too short. Write 1–2 lines that start a conversation.",longbio:"Bio too long. 3 lines max.",neg:"Negative bio (“no drama”, “don't want”…). Remove it, it reads bitter.",hook:"No hook in your bio. End with a question or challenge: “Prove me there's a better taco spot than mine.”",
+ okLight:"Good light",okSharp:"Sharp photos",okFace:"Face visible",okBio:"Bio length good",okHook:"Bio has a hook",okClean:"No negativity",nofacecheck:"Your phone can't detect faces here; check the checklist.",photos:"screenshots"}
+};
+const NEG=["sem drama","nao quero","nao procuro","sem fake","fakes","nao responde","so se","pas de prise de tete","pas de drama","pas de fake","je ne cherche pas","no drama","no fakes","don t want","not looking for","if you","swipe left if","sem mimimi","pas de mytho"];
+let profRes=null,profBusy=false;
+function stats(c){
+  const x=c.getContext("2d"),h=Math.round(c.height*.55),w=c.width;
+  const sw=Math.min(400,w),sh=Math.round(h*sw/w),t=document.createElement("canvas");t.width=sw;t.height=sh;
+  t.getContext("2d").drawImage(c,0,0,w,h,0,0,sw,sh);
+  const p=t.getContext("2d").getImageData(0,0,sw,sh).data,g=new Float32Array(sw*sh);let sum=0;
+  for(let i=0,j=0;i<p.length;i+=4,j++){g[j]=.299*p[i]+.587*p[i+1]+.114*p[i+2];sum+=g[j]}
+  const mean=sum/g.length;let v=0;for(const q of g)v+=(q-mean)**2;const sd=Math.sqrt(v/g.length);
+  let lap=[],ls=0;for(let y=1;y<sh-1;y++)for(let x2=1;x2<sw-1;x2++){const k=y*sw+x2;const L2=4*g[k]-g[k-1]-g[k+1]-g[k-sw]-g[k+sw];lap.push(L2);ls+=L2}
+  const lm=ls/lap.length;let lv=0;for(const q of lap)lv+=(q-lm)**2;
+  return {mean,sd,sharp:lv/lap.length};
+}
+async function faces(c){
+  if(!("FaceDetector" in window))return null;
+  try{const fd=new FaceDetector({fastMode:true,maxDetectedFaces:6});const f=await fd.detect(c);return f.filter(r=>r.boundingBox.width>c.width*.08).length}catch(e){return null}
+}
+async function analyzeProfile(files){
+  const a=PA[L];profBusy=true;renderProfile();
+  try{
+    const shots=[];let text="";
+    const w=await getWorker();
+    for(const f of [...files].slice(0,6)){
+      const img=await createImageBitmap(f);const c=document.createElement("canvas");c.width=img.width;c.height=img.height;c.getContext("2d").drawImage(img,0,0);
+      const st=stats(c);st.faces=await faces(c);shots.push(st);
+      const {data}=await w.recognize(await prepImage(f));
+      text+=" "+(data.lines||[]).filter(l=>l.confidence>50&&l.bbox.y0>c.height*.08).map(l=>l.text).join(" ");
+    }
+    const issues=[],goods=[];let score=100;
+    const dark=shots.filter(s=>s.mean<75).length,bright=shots.filter(s=>s.mean>215).length,blur=shots.filter(s=>s.sharp<60).length,flat=shots.filter(s=>s.sd<35).length;
+    if(dark){issues.push(a.dark);score-=12}else if(!bright)goods.push(a.okLight);
+    if(bright){issues.push(a.bright);score-=8}
+    if(blur){issues.push(a.blur);score-=14}else goods.push(a.okSharp);
+    if(flat){issues.push(a.flat);score-=6}
+    const f0=shots[0].faces;
+    if(f0===null)issues.push(a.nofacecheck);
+    else if(f0===0){issues.push(a.noface);score-=18}
+    else if(f0>1){issues.push(a.group);score-=12}
+    else goods.push(a.okFace);
+    const words=text.replace(/[^\p{L}\s?!]/gu," ").split(/\s+/).filter(x=>x.length>1);
+    const n=norm(text);
+    if(words.length<8){issues.push(a.nobio);score-=16}
+    else if(words.length>140){issues.push(a.longbio);score-=6}
+    else goods.push(a.okBio);
+    if(NEG.some(k=>n.includes(k))){issues.push(a.neg);score-=10}else if(words.length>=8)goods.push(a.okClean);
+    if(words.length>=8&&!/\?/.test(text)){issues.push(a.hook);score-=6}else if(words.length>=8)goods.push(a.okHook);
+    profRes={score:Math.max(10,Math.min(100,score)),issues,goods,n:shots.length};
+  }catch(e){console.error("profile",e);profRes={error:true}}
+  profBusy=false;renderProfile();
+}
+/* ---------- conversation thermometer: her interest from the whole screenshot ---------- */
+const TH={
+pt:{title:"Termômetro da conversa",lv:["Interesse baixo","Interesse médio","Interesse alto"],her:"Ela",you:"Você",msgs:"msgs",q:"perguntas dela",lol:"risadas dela",
+ adv:["Você tá escrevendo bem mais que ela. Pare de mandar textão, espere ela responder. Se seguir seca mais 2 vezes, invista em outra conversa.","O papo tá morno. Faça uma pergunta sobre ela e brinque um pouco. Depois de mais 3–4 mensagens boas, chame pra sair.","Ela tá na sua: pergunta, ri e responde no mesmo ritmo. Não enrola: chame pra sair agora."],
+ askNow:"Ver mensagens pra chamar pra sair"},
+fr:{title:"Thermomètre de la conversation",lv:["Intérêt faible","Intérêt moyen","Intérêt fort"],her:"Elle",you:"Toi",msgs:"msgs",q:"questions d'elle",lol:"rires d'elle",
+ adv:["Tu écris bien plus qu'elle. Arrête les pavés, laisse-la répondre. Si c'est encore sec 2 fois, passe à une autre conversation.","C'est tiède. Pose-lui une question sur elle et taquine un peu. Après 3–4 bons messages, propose un rendez-vous.","Elle est intéressée : elle pose des questions, rit et suit ton rythme. Ne traîne pas : propose un rendez-vous maintenant."],
+ askNow:"Voir les messages pour l'inviter"},
+en:{title:"Conversation thermometer",lv:["Low interest","Medium interest","High interest"],her:"Her",you:"You",msgs:"msgs",q:"her questions",lol:"her laughs",
+ adv:["You're writing way more than her. Stop the long texts and let her reply. If she stays dry 2 more times, put your energy elsewhere.","It's lukewarm. Ask her something about herself and tease a little. After 3–4 more good messages, ask her out.","She's into it: asking questions, laughing, matching your pace. Don't wait: ask her out now."],
+ askNow:"See messages to ask her out"}
+};
+let thermo=null;
+function convoStats(lines,W,H){
+  const ok=lines.filter(l=>l.confidence>35&&l.bbox.y0>H*.1&&l.bbox.y1<H*.9&&/[\p{L}]{2}/u.test(l.text));
+  const msgs=[];let last=null;
+  for(const l of ok){
+    const side=l.bbox.x0<W*.2&&!(l.bbox.x1>W*.85&&l.bbox.x0>W*.15)?"her":l.bbox.x1>W*.78&&l.bbox.x0>W*.15?"me":null;
+    if(!side)continue;
+    const gap=last?l.bbox.y0-last.y1:999,lh=l.bbox.y1-l.bbox.y0;
+    if(last&&last.side===side&&gap<Math.max(14,lh*1.2)){last.text+=" "+l.text;last.y1=l.bbox.y1}
+    else{last={side,text:l.text,y1:l.bbox.y1};msgs.push(last)}
+  }
+  const her=msgs.filter(m=>m.side==="her"),me=msgs.filter(m=>m.side==="me");
+  if(her.length+me.length<3||!her.length)return null;
+  const len=a=>a.reduce((s,m)=>s+m.text.length,0);
+  const q=her.filter(m=>m.text.includes("?")).length;
+  const lol=her.filter(m=>/k{3,}|haha|hehe|rsrs|mdr|ptdr|lol|lmao/i.test(m.text)).length;
+  const ratio=len(her)/Math.max(1,len(me));
+  let sc=45+q*12+lol*8;
+  if(ratio<.4)sc-=25;else if(ratio>.85)sc+=15;
+  if(her.length<me.length*.5)sc-=15;
+  if(her.length>=me.length)sc+=5;
+  sc=Math.max(0,Math.min(100,sc));
+  return {herN:her.length,meN:me.length,herC:len(her),meC:len(me),q,lol,lvl:sc>=70?2:sc>=40?1:0,sc};
+}
+function thermoHTML(){
+  if(!thermo)return "";const h=TH[L],th=thermo,col=["var(--soft)","#e0951a","var(--red)"][th.lvl];
+  const bar=(v,max)=>`<div style="height:8px;border-radius:4px;background:var(--peach)"><div style="height:8px;border-radius:4px;width:${Math.round(100*v/Math.max(1,max))}%;background:var(--red)"></div></div>`;
+  const mx=Math.max(th.herC,th.meC);
+  return `<div class="panel" style="margin-top:16px;background:var(--bg)">
+   <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><b>${h.title}</b><b style="color:${col}">${h.lv[th.lvl]} · ${th.sc}</b></div>
+   <div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;margin:12px 0;font-size:14px">
+    <span>${h.her}</span>${bar(th.herC,mx)}<span style="white-space:nowrap">${th.herN} ${h.msgs}</span>
+    <span>${h.you}</span>${bar(th.meC,mx)}<span style="white-space:nowrap">${th.meN} ${h.msgs}</span>
+   </div>
+   <div style="font-size:14px;color:var(--soft)">${th.q} ${h.q} · ${th.lol} ${h.lol}</div>
+   <div class="note">${esc(h.adv[th.lvl])}</div>
+   ${th.lvl===2?`<div class="row"><button class="btn" id="asknow">${h.askNow}</button></div>`:""}
+  </div>`;
+}
+async function readShot(file){
+  const t=T[L],m=$("ocrmsg");
+  try{
+    m.textContent=t.loadingOcr;
+    await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js");
+    await getWorker();
+    m.textContent=t.reading;
+    const c=await prepImage(file);const {data}=await ocrWorker.recognize(c);
+    const msg=herLastMessage(data.lines||[],c.width,c.height);
+    thermo=convoStats(data.lines||[],c.width,c.height);
+    if(!msg){m.textContent=t.noText;return}
+    txt=msg;cur=detect(txt);fromShot=true;renderReply();
+    const th=document.querySelector(".thread");if(th)th.scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(e){console.error("ocr",e);const mm=$("ocrmsg");if(mm)mm.textContent=t.noText}
+}
 let L="pt";try{L=localStorage.getItem("wm-lang")||"pt"}catch(e){}
 let tab="reply",checked=new Set([0,1,3,8]),cur=null,txt="";
 const $=id=>document.getElementById(id);
@@ -262,7 +429,10 @@ function detect(s){
 function renderReply(){
   const t=T[L];
   const replies=cur?cur.r[L]:txt?fallback[L]:null;
-  $("v-reply").innerHTML=`<label for="msg">${t.lbl}</label>
+  $("v-reply").innerHTML=`<label class="shot">${t.shot}<input type="file" id="shotin" accept="image/*"></label>
+  <div class="ocrmsg" id="ocrmsg">${fromShot?esc(t.fromShot):""}</div>
+  ${fromShot?thermoHTML():""}
+  <label for="msg">${t.lbl}</label>
   <textarea id="msg" placeholder="${esc(t.ph)}">${esc(txt)}</textarea>
   <div class="row"><button class="btn" id="go">${t.go}</button><button class="btn ghost" id="clr">${t.clear}</button></div>
   <div class="chips" aria-label="${esc(t.quick)}"><span class="mood" style="align-self:center">${t.quick}</span>${C.map(c=>`<button class="chip" data-c="${c.id}">${esc(c.n[L])}</button>`).join("")}</div>
@@ -271,8 +441,10 @@ function renderReply(){
     <div class="mood">${t.mood} <b>${esc(cur?cur.n[L]:"—")}</b> · ${t.tap}</div>
     ${replies.map((r,i)=>`<button class="me" data-r="${esc(r)}">${esc(r)}<small>${t.styles[i]}</small></button>`).join("")}
   </div>${cur&&cur.note?`<div class="note">${esc(cur.note[L])}</div>`:""}`:`<div class="note">${t.tip}</div>`}`;
-  $("go").onclick=()=>{txt=$("msg").value.trim();cur=txt?detect(txt):null;renderReply()};
-  $("clr").onclick=()=>{txt="";cur=null;renderReply()};
+  $("go").onclick=()=>{txt=$("msg").value.trim();cur=txt?detect(txt):null;fromShot=false;renderReply()};
+  $("clr").onclick=()=>{txt="";cur=null;fromShot=false;renderReply()};
+  const an=$("asknow");if(an)an.onclick=()=>{cur=C.find(c=>c.id==="ask");txt="";fromShot=false;thermo=null;renderReply();const th=document.querySelector(".thread");if(th)th.scrollIntoView({behavior:"smooth"})};
+  $("shotin").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)readShot(f)};
   document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cur=C.find(c=>c.id===b.dataset.c);txt="";renderReply()});
   document.querySelectorAll(".me").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.r)}catch(e){}
     const sm=b.querySelector("small"),o=sm.textContent;b.classList.add("copied");sm.textContent=t.copied;setTimeout(()=>{b.classList.remove("copied");sm.textContent=o},1400);
@@ -294,11 +466,20 @@ async function remind(minutes,kind){
 function renderProfile(){
   const t=T[L],n=checked.size,pct=n/P.length,lvl=Math.min(3,Math.floor(pct*4));
   const C2=2*Math.PI*40;
-  $("v-profile").innerHTML=`<div class="score"><svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="var(--peach)" stroke-width="10"/><circle cx="46" cy="46" r="40" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C2*pct} ${C2}" transform="rotate(-90 46 46)"/><text x="46" y="53" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="20" fill="var(--ink)">${Math.round(pct*100)}</text></svg>
+  const a=PA[L],r=profRes;
+  const scan=`<label class="shot">${profRes&&!profRes.error?a.again:a.btn}<input type="file" id="profin" accept="image/*" multiple></label>
+  ${profBusy?`<div class="ocrmsg">${a.working}</div>`:!r?`<div class="ocrmsg">${a.help}</div>`:r.error?`<div class="ocrmsg">${T[L].noText}</div>`:`
+  <div class="score"><svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="var(--peach)" stroke-width="10"/><circle cx="46" cy="46" r="40" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C2*r.score/100} ${C2}" transform="rotate(-90 46 46)"/><text x="46" y="53" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="20" fill="var(--ink)">${r.score}</text></svg>
+  <div><h2>${a.score}</h2><div style="color:var(--soft)">${r.n} ${a.photos}</div></div></div>
+  ${r.issues.length?`<h3 style="margin-top:4px">${a.fix}</h3>${r.issues.map(x=>`<div class="note" style="margin-top:8px">${esc(x)}</div>`).join("")}`:""}
+  ${r.goods.length?`<h3>${a.good}</h3><div class="chips">${r.goods.map(x=>`<span class="chip ok">✓ ${esc(x)}</span>`).join("")}</div>`:""}`}
+  <h3 style="margin-top:26px">${a.manual}</h3>`;
+  $("v-profile").innerHTML=scan+`<div class="score"><svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="var(--peach)" stroke-width="10"/><circle cx="46" cy="46" r="40" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C2*pct} ${C2}" transform="rotate(-90 46 46)"/><text x="46" y="53" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="20" fill="var(--ink)">${Math.round(pct*100)}</text></svg>
   <div><h2>${t.pscore[lvl]}</h2><div style="color:var(--soft)">${n}/${P.length} ${t.pof}</div></div></div>
   <div style="font-weight:600;margin-bottom:4px">${t.ptitle}</div>
   ${P.map((p,i)=>`<label class="check"><input type="checkbox" data-i="${i}" ${checked.has(i)?"checked":""}><span>${esc(p[L][0])}<em>${esc(p[L][1])}</em></span></label>`).join("")}`;
   document.querySelectorAll(".check input").forEach(c=>c.onchange=()=>{const i=+c.dataset.i;c.checked?checked.add(i):checked.delete(i);renderProfile()});
+  $("profin").onchange=e=>{const fs=e.target.files;if(fs&&fs.length&&!profBusy)analyzeProfile(fs)};
 }
 
 function renderDate(){
