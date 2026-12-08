@@ -56,6 +56,10 @@ async function migrate() {
     CREATE TABLE IF NOT EXISTS reminders(
       id SERIAL PRIMARY KEY, user_id INT REFERENCES users(id) ON DELETE CASCADE,
       due_at TIMESTAMPTZ NOT NULL, kind TEXT NOT NULL, sent BOOLEAN DEFAULT false);
+    CREATE TABLE IF NOT EXISTS matches(
+      id SERIAL PRIMARY KEY, user_id INT REFERENCES users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL, app TEXT DEFAULT '', stage INT DEFAULT 0, note TEXT DEFAULT '',
+      last_at TIMESTAMPTZ DEFAULT now(), created_at TIMESTAMPTZ DEFAULT now());
   `);
 }
 
@@ -181,6 +185,33 @@ async function api(req, res, url) {
     const open = await db.query("SELECT count(*)::int c FROM reminders WHERE user_id=$1 AND NOT sent", [user.id]);
     if (open.rows[0].c >= 20) return send(res, 400, { error: "too_many" });
     await db.query("INSERT INTO reminders(user_id,due_at,kind) VALUES($1, now() + ($2 || ' minutes')::interval, $3)", [user.id, String(m), kind]);
+    return send(res, 200, { ok: true });
+  }
+
+  // ----- match tracker -----
+  if (p === "/api/matches" && req.method === "GET") {
+    const r = await db.query("SELECT id,name,app,stage,note,last_at FROM matches WHERE user_id=$1 ORDER BY last_at DESC LIMIT 300", [user.id]);
+    return send(res, 200, { matches: r.rows });
+  }
+  if (p === "/api/matches" && req.method === "POST") {
+    const b = await body(req);
+    const name = String(b.name || "").trim().slice(0, 40), app = String(b.app || "").trim().slice(0, 30), note = String(b.note || "").slice(0, 500);
+    const stage = Math.max(0, Math.min(4, Math.round(Number(b.stage) || 0)));
+    if (!name) return send(res, 400, { error: "name" });
+    if (b.id) {
+      const r = await db.query("UPDATE matches SET name=$1,app=$2,stage=$3,note=$4,last_at=CASE WHEN $6 THEN now() ELSE last_at END WHERE id=$5 AND user_id=$7 RETURNING id,name,app,stage,note,last_at",
+        [name, app, stage, note, Number(b.id), !!b.touch, user.id]);
+      return r.rows[0] ? send(res, 200, { match: r.rows[0] }) : send(res, 404, { error: "not_found" });
+    }
+    const c = await db.query("SELECT count(*)::int c FROM matches WHERE user_id=$1", [user.id]);
+    if (c.rows[0].c >= 300) return send(res, 400, { error: "too_many" });
+    const r = await db.query("INSERT INTO matches(user_id,name,app,stage,note) VALUES($1,$2,$3,$4,$5) RETURNING id,name,app,stage,note,last_at",
+      [user.id, name, app, stage, note]);
+    return send(res, 200, { match: r.rows[0] });
+  }
+  const md = /^\/api\/matches\/(\d+)$/.exec(p);
+  if (md && req.method === "DELETE") {
+    await db.query("DELETE FROM matches WHERE id=$1 AND user_id=$2", [Number(md[1]), user.id]);
     return send(res, 200, { ok: true });
   }
 

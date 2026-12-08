@@ -53,6 +53,7 @@ textarea:focus{outline:2px solid var(--red);border-color:transparent}
 .me{align-self:flex-end;max-width:88%;background:var(--red);color:#fff;padding:12px 16px;border-radius:20px 20px 6px 20px;border:0;font:16px/1.45 Inter;text-align:left;cursor:pointer;position:relative}
 .me small{display:block;font-size:13px;opacity:.85;margin-top:4px}
 .me.copied{background:var(--ink);color:var(--bg)}
+.sendbtn{align-self:flex-end;margin:-4px 0 6px;border:1.5px solid var(--red);background:var(--card);color:var(--red);font:600 14px Inter;padding:8px 16px;border-radius:999px;cursor:pointer;min-height:38px}
 .note{font-size:14px;color:var(--soft);margin-top:14px;padding:12px 14px;border-left:3px solid var(--red);background:var(--bg);border-radius:0 12px 12px 0}
 .score{display:flex;align-items:center;gap:16px;margin-bottom:16px}
 .ring{width:92px;height:92px;flex:none}
@@ -79,7 +80,28 @@ nav button{font-size:14px;padding:12px 4px}
 .field input:focus{outline:2px solid var(--red);border-color:transparent}
 .err{color:var(--red);font-weight:600;min-height:1.5em;margin:4px 0 8px}
 .switch{background:none;border:0;color:var(--red);font:600 15px Inter;cursor:pointer;padding:10px 0;margin-top:6px}
-.hello{font-size:14px;color:var(--soft);margin:-10px 0 14px}
+.hello{font-size:14px;color:var(--soft);margin:0}
+.hellorow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-10px 0 12px}
+.accbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:38px}
+.accbtn.on{background:var(--ink);color:var(--bg)}
+.sec{font-weight:600;margin:18px 0 4px}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.idea b{display:block}.idea p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.idea span{font-weight:700;color:var(--red);white-space:nowrap}
+.sumline{color:var(--soft);font-size:14px;margin:4px 0 12px}
+.funnel{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.funnel div{background:var(--peach);border-radius:10px;padding:8px 2px;text-align:center;font-size:11px;line-height:1.2;hyphens:auto;overflow-wrap:anywhere}
+.funnel b{display:block;font:800 20px Unbounded;color:var(--red)}
+.m{padding:12px 0;border-top:1px solid var(--line)}
+.m-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.m-top b{font-size:17px}
+.m small{color:var(--soft);font-size:13px}
+.m .stg{display:inline-block;font-size:13px;font-weight:600;background:var(--peach);border-radius:999px;padding:3px 10px;margin-top:6px}
+.m .stale{background:var(--red);color:#fff}
+.m .note2{color:var(--soft);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.m .row .chip{min-height:36px}
+.mform .field{margin-bottom:10px}
+.mform select{width:100%;font:16px Inter;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
 .remind{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px;color:var(--soft)}
 .ok{color:light-dark(#11804a,#5fd39a);font-weight:600}
 .acc-row{padding:14px 0;border-top:1px solid var(--line)}
@@ -100,16 +122,18 @@ input[type=date]{font:16px Inter;padding:10px 12px;border:1.5px solid var(--line
   <p class="tag" id="tag"></p>
   <section class="panel auth" id="v-auth" hidden></section>
   <div id="app" hidden>
-    <p class="hello" id="hello"></p>
+    <div class="hellorow"><p class="hello" id="hello"></p><button class="accbtn" id="accbtn"></button></div>
     <nav id="tabs"></nav>
     <section class="panel" id="v-reply"></section>
     <section class="panel" id="v-profile" hidden></section>
     <section class="panel" id="v-date" hidden></section>
     <section class="panel" id="v-account" hidden></section>
+    <section class="panel" id="v-matches" hidden></section>
   </div>
   <p class="foot"><span id="foot"></span> · <a href="/privacy">Privacy</a></p>
 </div>
 
+<script src="/extras.js"></script>
 <script>
 {
 const T={
@@ -119,21 +143,21 @@ quick:"Ou escolha a situação:",tap:"Toque numa resposta para copiar",copied:"C
 mood:"Leitura:",tip:"Tire um print da conversa e toque em “Enviar print”. Eu leio a última mensagem dela e te dou a resposta.",shot:"📷 Enviar print",reading:"Lendo o print…",loadingOcr:"Preparando leitor (só na 1ª vez)…",fromShot:"Li do print (dá pra corrigir):",noText:"Não consegui ler a mensagem. Tente um print mais nítido ou cole o texto.",
 pscore:["Perfil fraco","Dá pra melhorar","Perfil bom","Perfil matador"],pof:"itens ok",ptitle:"Marque o que seu perfil já tem",
 dtitle:"Do match ao encontro",dtitle2:"No encontro",foot:"Wingman · as mensagens que você cola ficam só no seu celular",
-styles:["Provocador","Direto","Charmoso"]},
+styles:["Provocador","Direto","Charmoso"],stylesBase:["Provocador","Direto","Charmoso"],send:"Enviar",best:"mais indicada"},
 fr:{tag:"Réponses prêtes, profil au top et le chemin jusqu'au rendez-vous. Sans IA.",tabs:["Répondre","Profil","Rendez-vous"],
 lbl:"Colle son message",ph:"Ex. : mdr t'es toujours comme ça ?",go:"Voir les réponses",clear:"Effacer",
 quick:"Ou choisis la situation :",tap:"Touche une réponse pour la copier",copied:"Copié ✓",
 mood:"Lecture :",tip:"Fais une capture de la conversation et touche « Envoyer la capture ». Je lis son dernier message et je te donne la réponse.",shot:"📷 Envoyer la capture",reading:"Lecture de la capture…",loadingOcr:"Préparation du lecteur (1re fois seulement)…",fromShot:"Lu sur la capture (tu peux corriger) :",noText:"Impossible de lire le message. Essaie une capture plus nette ou colle le texte.",
 pscore:["Profil faible","Peut mieux faire","Bon profil","Profil redoutable"],pof:"points ok",ptitle:"Coche ce que ton profil a déjà",
 dtitle:"Du match au rendez-vous",dtitle2:"Pendant le rendez-vous",foot:"Wingman · les messages que tu colles restent sur ton téléphone",
-styles:["Taquin","Direct","Charmeur"]},
+styles:["Taquin","Direct","Charmeur"],stylesBase:["Taquin","Direct","Charmeur"],send:"Envoyer",best:"recommandée"},
 en:{tag:"Ready-made replies, a sharper profile and the road to the date. No AI.",tabs:["Reply","Profile","Date"],
 lbl:"Paste her message",ph:"E.g. haha are you always like this?",go:"Get replies",clear:"Clear",
 quick:"Or pick the situation:",tap:"Tap a reply to copy it",copied:"Copied ✓",
 mood:"Read:",tip:"Screenshot the chat and tap “Send screenshot”. I read her last message and give you the reply.",shot:"📷 Send screenshot",reading:"Reading screenshot…",loadingOcr:"Preparing reader (first time only)…",fromShot:"Read from screenshot (you can fix it):",noText:"Couldn't read the message. Try a sharper screenshot or paste the text.",
 pscore:["Weak profile","Room to improve","Good profile","Killer profile"],pof:"items done",ptitle:"Tick what your profile already has",
 dtitle:"From match to date",dtitle2:"On the date",foot:"Wingman · messages you paste stay on your phone",
-styles:["Teasing","Direct","Charming"]}
+styles:["Teasing","Direct","Charming"],stylesBase:["Teasing","Direct","Charming"],send:"Send",best:"best pick"}
 };
 
 /* k = keywords (accents removed, lowercase). n = situation name per language. r = replies [teasing, direct, charming] */
@@ -220,6 +244,7 @@ fr:["Assez de chat. Tu me dois un verre pour cette conversation, jeudi 19h ? �
 en:["Enough texting. You owe me a drink for this great chat, Thursday 7pm? 😏","I like talking to you. Coffee this week?","I think we'd get along in person. Drink at [place]?"]},
 note:{pt:"Melhor hora: depois de uns 10–15 mensagens boas, quando o papo tá quente.",fr:"Le bon moment : après 10–15 bons messages, quand ça accroche.",en:"Best timing: after 10–15 good messages, while it's flowing."}}
 ];
+C.push(REVIVE);
 const fallback={pt:["Gostei disso. Me conta mais 😏","Interessante. E o que mais eu devia saber sobre você?","Você é sempre assim ou só comigo?"],fr:["J'aime bien. Raconte-moi plus 😏","Intéressant. Quoi d'autre je devrais savoir sur toi ?","T'es toujours comme ça ou juste avec moi ?"],en:["I like that. Tell me more 😏","Interesting. What else should I know about you?","Are you always like this or just with me?"]};
 
 const P=[
@@ -428,7 +453,9 @@ function detect(s){
 
 function renderReply(){
   const t=T[L];
-  const replies=cur?cur.r[L]:txt?fallback[L]:null;
+  let replies=cur?cur.r[L]:txt?fallback[L]:null;
+  // best pick: thermometer high -> direct, low -> charming, else teasing; pushed to the top
+  let best=-1;if(replies&&fromShot&&thermo){const pick=thermo.lvl===2?1:thermo.lvl===0?2:0;replies=[replies[pick],...replies.filter((_,i)=>i!==pick)];best=0;t.styles=[t.stylesBase[pick],...t.stylesBase.filter((_,i)=>i!==pick)]}else{t.styles=t.stylesBase}
   $("v-reply").innerHTML=`<label class="shot">${t.shot}<input type="file" id="shotin" accept="image/*"></label>
   <div class="ocrmsg" id="ocrmsg">${fromShot?esc(t.fromShot):""}</div>
   ${fromShot?thermoHTML():""}
@@ -436,20 +463,27 @@ function renderReply(){
   <textarea id="msg" placeholder="${esc(t.ph)}">${esc(txt)}</textarea>
   <div class="row"><button class="btn" id="go">${t.go}</button><button class="btn ghost" id="clr">${t.clear}</button></div>
   <div class="chips" aria-label="${esc(t.quick)}"><span class="mood" style="align-self:center">${t.quick}</span>${C.map(c=>`<button class="chip" data-c="${c.id}">${esc(c.n[L])}</button>`).join("")}</div>
+  <div class="sec">${OPEN_T[L]}</div><div class="chips" style="margin-top:6px">${OPEN.map(o=>`<button class="chip" data-o="${o.id}">${esc(o.n[L])}</button>`).join("")}</div>
   ${replies?`<div class="thread">
     ${txt?`<div class="her">${esc(txt)}</div>`:""}
     <div class="mood">${t.mood} <b>${esc(cur?cur.n[L]:"—")}</b> · ${t.tap}</div>
-    ${replies.map((r,i)=>`<button class="me" data-r="${esc(r)}">${esc(r)}<small>${t.styles[i]}</small></button>`).join("")}
+    ${replies.map((r,i)=>`<button class="me" data-r="${esc(r)}">${esc(r)}<small>${t.styles[i]}${i===best?" · ★ "+t.best:""}</small></button><button class="sendbtn" data-s="${esc(r)}">${t.send} ➤</button>`).join("")}
   </div>${cur&&cur.note?`<div class="note">${esc(cur.note[L])}</div>`:""}`:`<div class="note">${t.tip}</div>`}`;
   $("go").onclick=()=>{txt=$("msg").value.trim();cur=txt?detect(txt):null;fromShot=false;renderReply()};
   $("clr").onclick=()=>{txt="";cur=null;fromShot=false;renderReply()};
   const an=$("asknow");if(an)an.onclick=()=>{cur=C.find(c=>c.id==="ask");txt="";fromShot=false;thermo=null;renderReply();const th=document.querySelector(".thread");if(th)th.scrollIntoView({behavior:"smooth"})};
   $("shotin").onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)readShot(f)};
-  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cur=C.find(c=>c.id===b.dataset.c);txt="";renderReply()});
+  document.querySelectorAll(".chip[data-c]").forEach(b=>b.onclick=()=>{cur=C.find(c=>c.id===b.dataset.c);txt="";fromShot=false;renderReply();scrollThread()});
+  document.querySelectorAll(".chip[data-o]").forEach(b=>b.onclick=()=>{cur=OPEN.find(o=>o.id===b.dataset.o);txt="";fromShot=false;renderReply();scrollThread()});
+  document.querySelectorAll(".sendbtn").forEach(b=>b.onclick=async()=>{
+    const text=b.dataset.s;try{await navigator.clipboard.writeText(text)}catch(e){}
+    if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==="AbortError")return}}
+    const o=b.textContent;b.textContent=t.copied;setTimeout(()=>b.textContent=o,1400)});
   document.querySelectorAll(".me").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.r)}catch(e){}
     const sm=b.querySelector("small"),o=sm.textContent;b.classList.add("copied");sm.textContent=t.copied;setTimeout(()=>{b.classList.remove("copied");sm.textContent=o},1400);
     showRemind()});
 }
+function scrollThread(){const th=document.querySelector(".thread");if(th)th.scrollIntoView({behavior:"smooth",block:"start"})}
 function showRemind(){
   const a=A[L];let el=$("remind");
   if(!el){el=document.createElement("div");el.id="remind";el.className="remind";$("v-reply").appendChild(el)}
@@ -486,6 +520,7 @@ function renderDate(){
   const t=T[L],li=a=>a.map(s=>`<li><div><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div></li>`).join("");
   const a=A[L];
   $("v-date").innerHTML=`<div class="acc-row" style="padding-top:0"><b>${a.dateQ}</b><div class="row"><input type="date" id="ddate"><button class="btn" id="dset">${a.dateBtn}</button></div><div id="dmsg" class="remind"></div></div>
+  <h3>${IDEAS_T[L]}</h3>${IDEAS.map(i=>`<div class="idea"><div><b>${esc(i.n[L])}</b><p>${esc(i.d[L])}</p></div><span>${i.cost} · ${i.min>=60?Math.round(i.min/60*10)/10+"h":i.min+"min"}</span></div>`).join("")}
   <h3>${t.dtitle}</h3><ol class="steps">${li(D[L])}</ol><h3>${t.dtitle2}</h3><ol class="steps">${li(D2[L])}</ol>`;
   $("dset").onclick=async()=>{
     const v=$("ddate").value;if(!v)return;const [y,mo,d]=v.split("-").map(Number);
@@ -505,6 +540,41 @@ function renderAccount(){
   $("out").onclick=async()=>{await api("/api/logout",{});setToken(null);boot()};
   $("del").onclick=()=>{$("delc").innerHTML=`<span>${a.delSure}</span><button class="btn danger" id="delyes">${a.delYes}</button>`;
     $("delyes").onclick=async()=>{await api("/api/account",null,"DELETE");setToken(null);boot()}};
+}
+
+/* ---------- match tracker ---------- */
+let matches=null,editing=null;
+async function loadMatches(){const r=await api("/api/matches");matches=r.matches||[];if(tab==="matches")renderMatches()}
+const daysAgo=d=>Math.max(0,Math.floor((Date.now()-new Date(d))/864e5));
+function renderMatches(){
+  const m=MT[L],el=$("v-matches");
+  if(matches===null){el.innerHTML=`<div class="ocrmsg">…</div>`;loadMatches();return}
+  const cnt=[0,1,2,3,4].map(i=>matches.filter(x=>x.stage>=i).length);
+  const form=editing?`<form class="mform" id="mf" novalidate>
+    <div class="field"><label for="mn">${m.name}</label><input id="mn" value="${esc(editing.name||"")}" maxlength="40" required></div>
+    <div class="field"><label for="ma">${m.app}</label><input id="ma" value="${esc(editing.app||"")}" maxlength="30" placeholder="Tinder, Bumble, Insta…"></div>
+    <div class="field"><label for="ms">${m.next}</label><select id="ms">${m.stages.map((s,i)=>`<option value="${i}" ${i===(editing.stage||0)?"selected":""}>${s}</option>`).join("")}</select></div>
+    <div class="field"><label for="mo">${m.note}</label><input id="mo" value="${esc(editing.note||"")}" maxlength="500"></div>
+    <div class="row"><button class="btn">${m.save}</button><button type="button" class="btn ghost" id="mc">${m.cancel}</button></div></form>`:"";
+  el.innerHTML=`<div class="m-top"><h3 style="margin:0">${m.title}</h3>${editing?"":`<button class="btn" id="madd">+ ${m.add}</button>`}</div>
+   <div class="sumline">${m.sum(cnt[1],cnt[2],cnt[3])}</div>
+   <div class="funnel">${m.stages.map((s,i)=>`<div><b>${cnt[i]}</b>${esc(s)}</div>`).join("")}</div>
+   ${form}
+   ${!matches.length&&!editing?`<div class="note">${m.empty}</div>`:""}
+   ${matches.some(x=>x.stage<4&&daysAgo(x.last_at)>=3)?`<div class="note">${m.tipStale}</div>`:""}
+   ${matches.map(x=>{const d=daysAgo(x.last_at),st=x.stage<4&&d>=3;return `<div class="m"><div class="m-top"><b>${esc(x.name)}</b><small>${x.app?esc(x.app)+" · ":""}${m.days(d)}</small></div>
+     <span class="stg${st?" stale":""}">${st?m.stale+" · ":""}${esc(m.stages[x.stage])}</span>
+     ${x.note?`<div class="note2">${esc(x.note)}</div>`:""}
+     <div class="row">${x.stage<4?`<button class="chip" data-next="${x.id}">→ ${esc(m.stages[x.stage+1])}</button>`:""}${st?`<button class="chip" data-rev="${x.id}">${m.revive}</button>`:""}<button class="chip" data-edit="${x.id}">✎</button><button class="chip" data-del="${x.id}">${m.del}</button></div></div>`}).join("")}`;
+  const add=$("madd");if(add)add.onclick=()=>{editing={};renderMatches();$("mn").focus()};
+  const f=$("mf");if(f){$("mc").onclick=()=>{editing=null;renderMatches()};
+    f.onsubmit=async e=>{e.preventDefault();const name=$("mn").value.trim();if(!name){$("mn").focus();return}
+      const r=await api("/api/matches",{id:editing.id,name,app:$("ma").value,stage:+$("ms").value,note:$("mo").value,touch:true});
+      if(r.match){matches=[r.match,...matches.filter(x=>x.id!==r.match.id)];editing=null;renderMatches()}}}
+  el.querySelectorAll("[data-next]").forEach(b=>b.onclick=async()=>{const x=matches.find(y=>y.id==b.dataset.next);const r=await api("/api/matches",{...x,stage:x.stage+1,touch:true});if(r.match){matches=[r.match,...matches.filter(y=>y.id!==x.id)];renderMatches()}});
+  el.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{editing={...matches.find(y=>y.id==b.dataset.edit)};renderMatches();window.scrollTo({top:0,behavior:"smooth"})});
+  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(b.dataset.sure){await api("/api/matches/"+b.dataset.del,null,"DELETE");matches=matches.filter(y=>y.id!=b.dataset.del);renderMatches()}else{b.dataset.sure="1";b.textContent="✓ "+m.del+"?"}});
+  el.querySelectorAll("[data-rev]").forEach(b=>b.onclick=async()=>{const x=matches.find(y=>y.id==b.dataset.rev);await api("/api/matches",{...x,touch:true});matches=null;tab="reply";cur=REVIVE;txt="";fromShot=false;render();scrollThread()});
 }
 
 /* ---------- accounts ---------- */
@@ -585,11 +655,13 @@ function render(){
   $("tag").textContent=t.tag;$("foot").textContent=t.foot;
   if(!me){renderAuth();return}
   $("hello").textContent=A[L].hello+me.name+" 👊";
-  const ids=["reply","profile","date","account"],names=[...t.tabs,A[L].acc];
+  const ids=["reply","matches","profile","date"],names=[t.tabs[0],MT[L].tab,t.tabs[1],t.tabs[2]];
   $("tabs").innerHTML=ids.map((id,i)=>`<button class="${id===tab?"on":""}" data-t="${id}">${names[i]}</button>`).join("");
   $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
-  ids.forEach(id=>$("v-"+id).hidden=id!==tab);
-  renderReply();renderProfile();renderDate();renderAccount();
+  $("accbtn").textContent="⚙ "+A[L].acc;$("accbtn").className="accbtn"+(tab==="account"?" on":"");
+  $("accbtn").onclick=()=>{tab=tab==="account"?"reply":"account";render()};
+  [...ids,"account"].forEach(id=>$("v-"+id).hidden=id!==tab);
+  renderReply();renderProfile();renderDate();renderAccount();renderMatches();
 }
 txt="kkk você é sempre assim?";cur=detect(txt);
 boot();
