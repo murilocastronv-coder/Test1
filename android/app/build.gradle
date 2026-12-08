@@ -12,20 +12,10 @@ android {
         versionCode code
         versionName "1.0." + code
     }
-    signingConfigs {
-        sideload {
-            storeFile rootProject.file('sideload-test.jks')
-            storePassword 'wingmantest'
-            keyAlias 'test'
-            keyPassword 'wingmantest'
-        }
-    }
     buildTypes {
         release {
             minifyEnabled false
-            // APK for testing on your phone is signed with the test key.
-            // The AAB for Play Store is left unsigned here and signed with the private upload key outside GitHub.
-            signingConfig System.getenv("SIGN_SIDELOAD") == "1" ? signingConfigs.sideload : null
+            // Built unsigned; signed with the private upload key outside GitHub.
         }
     }
     compileOptions {

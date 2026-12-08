@@ -4,8 +4,7 @@
     "namespace": "android_app",
     "package_name": "com.wingmanapp.coach",
     "sha256_cert_fingerprints": [
-      "2D:0B:78:FE:B9:D6:C1:C8:81:CA:81:7F:4D:D0:30:7A:64:B4:27:8D:A7:CC:49:7B:58:A7:5A:E9:53:59:65:E2",
-      "23:FB:2C:6B:26:8D:D4:EE:CD:55:0C:C4:22:F5:38:2B:C2:75:A8:12:6C:7F:A1:54:91:89:41:25:4A:26:88:3B"
+      "2D:0B:78:FE:B9:D6:C1:C8:81:CA:81:7F:4D:D0:30:7A:64:B4:27:8D:A7:CC:49:7B:58:A7:5A:E9:53:59:65:E2"
     ]
   }
 }]

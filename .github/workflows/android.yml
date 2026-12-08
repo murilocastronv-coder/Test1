@@ -15,18 +15,19 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.11.1" }
-      - name: Build test APK (signed with sideload test key)
+      - name: Build APK (unsigned)
         working-directory: android
-        env: { VERSION_CODE: "${{ github.run_number }}", SIGN_SIDELOAD: "1" }
+        env: { VERSION_CODE: "${{ github.run_number }}" }
         run: gradle --no-daemon --stacktrace assembleRelease 2>&1 | tee -a /tmp/build.log; test ${PIPESTATUS[0]} -eq 0
-      - name: Build AAB for Play Store (unsigned)
+      - name: Build AAB (unsigned)
         working-directory: android
-        env: { VERSION_CODE: "${{ github.run_number }}", SIGN_SIDELOAD: "0" }
+        env: { VERSION_CODE: "${{ github.run_number }}" }
         run: gradle --no-daemon --stacktrace bundleRelease 2>&1 | tee -a /tmp/build.log; test ${PIPESTATUS[0]} -eq 0
       - name: Save builds to the wingman-builds branch
         run: |
           mkdir -p /tmp/out
-          cp android/app/build/outputs/apk/release/app-release.apk /tmp/out/Wingman-test.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk /tmp/out/Wingman-unsigned.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); cp $BT/lib/apksigner.jar /tmp/out/; cp $BT/zipalign /tmp/out/
           cp android/app/build/outputs/bundle/release/app-release.aab /tmp/out/Wingman-unsigned.aab
           echo "${{ github.run_number }}" > /tmp/out/VERSION_CODE
           git config user.name "github-actions"
