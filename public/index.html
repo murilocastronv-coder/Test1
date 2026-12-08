@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d81f4a">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Wingman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, confident and playful
+   IDEA a phone chat thread: her bubble, your best answers under it
+   PICTURE the live conversation drawn large, replies as tappable bubbles
+   COLOUR warm blush ground, deep ink, rose red lead, peach support
+   TYPE Unbounded + Inter
+   LAYOUT one app column up to 680px, tabs on top; phone first */
+:root{color-scheme:light dark;--bg:light-dark(#fff3ee,#1a0d12);--ink:light-dark(#1d0e14,#fbe9e4);--soft:light-dark(#6d5058,#c9a9b0);--red:light-dark(#d81f4a,#ff4f73);--peach:light-dark(#ffd2c4,#3a1a22);--card:light-dark(#ffffff,#24131a);--line:light-dark(#efd3cb,#40252d);--her:light-dark(#efe1dd,#33202a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:680px;margin:0 auto;padding-block:20px 60px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:800 clamp(32px,7vw,44px)/1.05 Unbounded,sans-serif;letter-spacing:-.02em;margin:0}
+h1 b{color:var(--red);font-weight:800}
+.langs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.langs button{border:0;background:none;color:var(--soft);font:600 14px Inter;padding:8px 12px;border-radius:999px;cursor:pointer;min-height:36px}
+.langs button.on{background:var(--red);color:#fff}
+.tag{color:var(--soft);margin:6px 0 18px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:18px}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter;padding:12px 6px;border-radius:14px;cursor:pointer;min-height:48px}
+nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+label{font-weight:600;display:block;margin-bottom:6px}
+textarea{width:100%;font:16px Inter;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);resize:vertical;min-height:76px}
+textarea:focus{outline:2px solid var(--red);border-color:transparent}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:0;background:var(--red);color:#fff;font:600 16px Inter;padding:12px 20px;border-radius:999px;cursor:pointer;min-height:46px}
+.btn.ghost{background:var(--peach);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px Inter;padding:8px 12px;border-radius:999px;cursor:pointer;min-height:38px}
+.chip:hover,.btn:hover{filter:brightness(1.07)}
+.thread{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.her{align-self:flex-start;max-width:85%;background:var(--her);padding:12px 16px;border-radius:20px 20px 20px 6px;overflow-wrap:anywhere}
+.mood{font-size:14px;color:var(--soft);align-self:center;text-align:center}
+.mood b{color:var(--red)}
+.me{align-self:flex-end;max-width:88%;background:var(--red);color:#fff;padding:12px 16px;border-radius:20px 20px 6px 20px;border:0;font:16px/1.45 Inter;text-align:left;cursor:pointer;position:relative}
+.me small{display:block;font-size:13px;opacity:.85;margin-top:4px}
+.me.copied{background:var(--ink);color:var(--bg)}
+.note{font-size:14px;color:var(--soft);margin-top:14px;padding:12px 14px;border-left:3px solid var(--red);background:var(--bg);border-radius:0 12px 12px 0}
+.score{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.ring{width:92px;height:92px;flex:none}
+.score h2{font:600 22px/1.15 Unbounded;margin:0}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--red);flex:none;margin-top:2px}
+.check span{display:block}
+.check em{display:block;font-style:normal;font-size:14px;color:var(--soft)}
+h3{font:600 18px Unbounded;margin:22px 0 8px}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font:800 22px Unbounded;color:var(--red);width:44px;height:44px;border-radius:50%;background:var(--peach);display:grid;place-items:center}
+ol.steps b{display:block}
+ol.steps p{margin:4px 0 0;color:var(--soft)}
+.foot{font-size:13px;color:var(--soft);margin-top:20px;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Wing<b>man</b></h1>
+    <div class="langs" id="langs"></div>
+  </header>
+  <p class="tag" id="tag"></p>
+  <nav id="tabs"></nav>
+  <section class="panel" id="v-reply"></section>
+  <section class="panel" id="v-profile" hidden></section>
+  <section class="panel" id="v-date" hidden></section>
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+{
+const T={
+pt:{tag:"Respostas prontas, perfil afiado e o caminho até o encontro. Sem IA.",tabs:["Responder","Perfil","Encontro"],
+lbl:"Cole a mensagem dela",ph:"Ex.: kkk você é sempre assim?",go:"Ver respostas",clear:"Limpar",
+quick:"Ou escolha a situação:",tap:"Toque numa resposta para copiar",copied:"Copiado ✓",
+mood:"Leitura:",tip:"Dica de print: no Android, abra o print, toque em Lens → Texto → Copiar e cole aqui.",
+pscore:["Perfil fraco","Dá pra melhorar","Perfil bom","Perfil matador"],pof:"itens ok",ptitle:"Marque o que seu perfil já tem",
+dtitle:"Do match ao encontro",dtitle2:"No encontro",foot:"Wingman · funciona offline depois de aberto · nada é enviado a lugar nenhum",
+styles:["Provocador","Direto","Charmoso"]},
+fr:{tag:"Réponses prêtes, profil au top et le chemin jusqu'au rendez-vous. Sans IA.",tabs:["Répondre","Profil","Rendez-vous"],
+lbl:"Colle son message",ph:"Ex. : mdr t'es toujours comme ça ?",go:"Voir les réponses",clear:"Effacer",
+quick:"Ou choisis la situation :",tap:"Touche une réponse pour la copier",copied:"Copié ✓",
+mood:"Lecture :",tip:"Astuce capture : sur Android, ouvre la capture, touche Lens → Texte → Copier, puis colle ici.",
+pscore:["Profil faible","Peut mieux faire","Bon profil","Profil redoutable"],pof:"points ok",ptitle:"Coche ce que ton profil a déjà",
+dtitle:"Du match au rendez-vous",dtitle2:"Pendant le rendez-vous",foot:"Wingman · marche hors ligne une fois ouvert · rien n'est envoyé nulle part",
+styles:["Taquin","Direct","Charmeur"]},
+en:{tag:"Ready-made replies, a sharper profile and the road to the date. No AI.",tabs:["Reply","Profile","Date"],
+lbl:"Paste her message",ph:"E.g. haha are you always like this?",go:"Get replies",clear:"Clear",
+quick:"Or pick the situation:",tap:"Tap a reply to copy it",copied:"Copied ✓",
+mood:"Read:",tip:"Screenshot tip: on Android open the screenshot, tap Lens → Text → Copy, then paste here.",
+pscore:["Weak profile","Room to improve","Good profile","Killer profile"],pof:"items done",ptitle:"Tick what your profile already has",
+dtitle:"From match to date",dtitle2:"On the date",foot:"Wingman · works offline once opened · nothing is sent anywhere",
+styles:["Teasing","Direct","Charming"]}
+};
+
+/* k = keywords (accents removed, lowercase). n = situation name per language. r = replies [teasing, direct, charming] */
+const C=[
+{id:"no",k:["namorado","nao tenho interesse","nao quero","para de","me deixa","copain","pas interessee","laisse moi","arrete","boyfriend","not interested","leave me","stop texting","casada","mariee","married"],
+n:{pt:"Ela disse não",fr:"Elle a dit non",en:"She said no"},
+r:{pt:["Tranquilo, valeu pela sinceridade. Boa sorte pra você 👊","Entendido. Foi um prazer, se cuida.","Sem problema. Te desejo o melhor ✌️"],
+fr:["Pas de souci, merci d'être franche. Bonne continuation 👊","Compris. C'était sympa, prends soin de toi.","Aucun problème. Je te souhaite le meilleur ✌️"],
+en:["All good, thanks for being honest. Take care 👊","Got it. Nice talking to you, take care.","No problem. Wish you the best ✌️"]},
+note:{pt:"Não ela é não. Responda com classe e saia. Insistir queima sua imagem e é desrespeito.",fr:"Non, c'est non. Réponds avec classe et passe à autre chose. Insister, c'est irrespectueux.",en:"No means no. Reply with class and move on. Pushing is disrespectful and kills your image."}},
+{id:"yes",k:["bora","vamos sim","pode ser","topo","claro","quando","onde","d accord","ok pour","avec plaisir","quand","ou ca","carrement","sure","sounds good","lets do","when","where","im in","why not","pourquoi pas","por que nao"],
+n:{pt:"Ela topou sair",fr:"Elle est partante",en:"She said yes"},
+r:{pt:["Fechado. Quinta às 19h no [lugar]? Já tô vendo você perdendo no papo 😏","Perfeito. Quinta 19h no [lugar]. Me passa teu número que eu confirmo.","Boa. Vai ser leve: um drink no [lugar], quinta 19h. Combinado?"],
+fr:["Parfait. Jeudi 19h au [lieu] ? Prépare-toi à perdre au jeu de la répartie 😏","Top. Jeudi 19h au [lieu]. Donne-moi ton numéro, je confirme.","Super. Un verre tranquille au [lieu], jeudi 19h. Ça te va ?"],
+en:["Deal. Thursday 7pm at [place]? Get ready to lose the banter battle 😏","Perfect. Thursday 7pm, [place]. Send me your number and I'll confirm.","Great. Easy drink at [place], Thursday 7pm. Sound good?"]},
+note:{pt:"Dia, hora e lugar concretos. Plano vago morre.",fr:"Jour, heure et lieu précis. Un plan flou meurt.",en:"Day, time, place. Vague plans die."}},
+{id:"maybe",k:["talvez","vamos ver","nao sei","depois","quem sabe","peut etre","on verra","je sais pas","plus tard","maybe","we ll see","well see","not sure","idk","later"],
+n:{pt:"Ela ficou no talvez",fr:"Elle hésite",en:"She's unsure"},
+r:{pt:["Talvez é o sim de quem ainda não me conhece 😏 Sem pressa.","Tranquilo. Se der vontade, me chama. Eu vou estar por aí.","Justo. Primeiro eu te convenço que valho um café ☕"],
+fr:["Peut-être, c'est le oui de celles qui me connaissent pas encore 😏 Pas de pression.","Pas de souci. Si l'envie te prend, fais-moi signe.","Normal. D'abord je te prouve que je vaux un café ☕"],
+en:["Maybe is just a yes that hasn't met me yet 😏 No rush.","No worries. If you feel like it, let me know.","Fair. First I'll earn that coffee ☕"]},
+note:{pt:"Recue com leveza. Se ela não retomar, deixe ir.",fr:"Recule avec légèreté. Si elle ne relance pas, laisse filer.",en:"Step back lightly. If she doesn't pick it up, let it go."}},
+{id:"ghost",k:["sumiu","sumido","desapareceu","quanto tempo","t es ou","disparu","ca fait longtemps","long time","where have you been","disappeared","vanished"],
+n:{pt:"Voltou depois de sumir",fr:"Retour après silence",en:"Back after silence"},
+r:{pt:["Fui sequestrado por alienígenas. Me soltaram porque eu falava demais de você 👽","Tava na correria. Mas lembrei de você. Como tá?","Voltei. Me conta a melhor coisa da sua semana."],
+fr:["Enlevé par des aliens. Ils m'ont relâché parce que je parlais trop de toi 👽","J'étais sous l'eau. Mais j'ai pensé à toi. Ça va ?","Me revoilà. Raconte-moi le meilleur moment de ta semaine."],
+en:["Got abducted by aliens. They let me go because I kept talking about you 👽","Been swamped. But you crossed my mind. How are you?","I'm back. Tell me the best thing about your week."]}},
+{id:"compliment",k:["lindo","bonito","gato","fofo","gostoso","charmoso","mignon","beau","canon","charmant","cute","handsome","hot","good looking"],
+n:{pt:"Ela te elogiou",fr:"Elle t'a complimenté",en:"She complimented you"},
+r:{pt:["Eu sei 😎 Brincadeira… ou não. Você também não tá nada mal.","Valeu. Ao vivo eu sou ainda melhor, só pra avisar.","Assim eu fico sem graça. Agora é minha vez: amei teu sorriso."],
+fr:["Je sais 😎 Je rigole… ou pas. T'es pas mal non plus.","Merci. En vrai je suis encore mieux, je préviens.","Tu vas me faire rougir. À mon tour : j'adore ton sourire."],
+en:["I know 😎 Kidding… or not. You're not bad yourself.","Thanks. I'm even better in person, just saying.","Now I'm blushing. My turn: love your smile."]}},
+{id:"laugh",k:["kkk","kk","haha","hahaha","rsrs","rs","mdr","ptdr","lol","lmao","hehe","😂","🤣"],
+n:{pt:"Ela riu",fr:"Elle a ri",en:"She laughed"},
+r:{pt:["Cuidado, rir das minhas piadas é o primeiro sintoma 😏","Gostei da tua risada. Agora me conta uma coisa sobre você que ninguém adivinha.","Vou guardar essa risada. Me deve um café por ela ☕"],
+fr:["Attention, rire à mes blagues c'est le premier symptôme 😏","J'aime bien quand tu ris. Dis-moi un truc sur toi que personne devinerait.","Je garde ce rire. Tu me dois un café pour ça ☕"],
+en:["Careful, laughing at my jokes is the first symptom 😏","I like making you laugh. Tell me one thing about you nobody would guess.","I'm keeping that laugh. You owe me a coffee for it ☕"]}},
+{id:"test",k:["sempre assim","fala isso pra todas","pegador","convencido","metido","toujours comme ca","tu dis ca a toutes","dragueur","prétentieux","pretentieux","say that to everyone","player","cocky","full of yourself","always like this"],
+n:{pt:"Ela te testou",fr:"Elle te teste",en:"She's testing you"},
+r:{pt:["Só com quem vale a pena. Parabéns, passou na primeira fase 😏","Convencido não, confiante. Tem diferença, você vai ver.","Pra todas não. Você que é perigosa e me deixa assim."],
+fr:["Seulement avec celles qui valent le coup. Bravo, t'as passé le premier niveau 😏","Pas prétentieux, confiant. Nuance, tu verras.","Pas à toutes. C'est toi qui me fais cet effet."],
+en:["Only with the ones worth it. Congrats, you passed level one 😏","Not cocky, confident. There's a difference, you'll see.","Not to everyone. You just have that effect on me."]},
+note:{pt:"Não se justifique. Brinque e siga em frente.",fr:"Ne te justifie pas. Joue et avance.",en:"Don't justify yourself. Play along and move on."}},
+{id:"work",k:["trabalha","faz da vida","profissao","estuda","travailles","fais dans la vie","metier","etudes","what do you do","your job","for work","study"],
+n:{pt:"Perguntou o que você faz",fr:"Elle demande ton métier",en:"Asked what you do"},
+r:{pt:["Profissionalmente? Tenho minha empresa. Nas horas vagas, sou o cara que vai te levar no melhor café da cidade 😏 E você?","Tenho meu próprio negócio aqui em Bayonne. E você, faz o quê?","Trabalho com [área]. Mas me pergunta o que eu amo fazer, é mais interessante. E você?"],
+fr:["Pro ? J'ai ma boîte. Sur mon temps libre, je suis le gars qui va t'emmener au meilleur café du coin 😏 Et toi ?","J'ai ma propre entreprise ici. Et toi, tu fais quoi ?","Je bosse dans [domaine]. Mais demande-moi ce que j'aime faire, c'est plus intéressant. Et toi ?"],
+en:["Professionally? I run my own business. Off hours, I'm the guy taking you to the best coffee in town 😏 You?","I run my own business. What about you?","I work in [field]. But ask me what I love doing, way more interesting. You?"]}},
+{id:"you",k:["e voce","e vc","e tu","et toi","toi aussi","and you","what about you","wyd","hbu"],
+n:{pt:"Ela devolveu a pergunta",fr:"Elle te retourne la question",en:"She asked you back"},
+r:{pt:["Eu? Tô aqui tentando adivinhar se você é do time praia ou do time montanha 😏","Tudo certo por aqui. Me conta, o que te faz feliz num dia normal?","Melhor agora conversando com você. Qual teu plano pra hoje?"],
+fr:["Moi ? J'essaie de deviner si t'es team plage ou team montagne 😏","Tout roule. Dis-moi, qu'est-ce qui te rend heureuse un jour normal ?","Mieux maintenant que je te parle. C'est quoi ton plan aujourd'hui ?"],
+en:["Me? Trying to guess if you're team beach or team mountains 😏","All good here. Tell me, what makes a normal day great for you?","Better now that I'm talking to you. What's your plan today?"]}},
+{id:"tired",k:["cansada","exausta","trabalhei muito","fatiguee","crevee","epuisee","tired","exhausted","long day"],
+n:{pt:"Ela tá cansada",fr:"Elle est fatiguée",en:"She's tired"},
+r:{pt:["Sorte sua que eu sou ótimo pra conversar deitado no sofá 😌","Descansa. Amanhã a gente continua?","Dia pesado? O que te ajudaria agora: pizza, série ou eu contando piada ruim?"],
+fr:["Heureusement, je suis parfait pour les conversations canapé 😌","Repose-toi. On reprend demain ?","Grosse journée ? Pizza, série ou moi avec mes blagues nulles ?"],
+en:["Lucky you, I'm great company for couch conversations 😌","Get some rest. Pick this up tomorrow?","Rough day? What helps most: pizza, a show, or me telling bad jokes?"]}},
+{id:"busy",k:["ocupada","correria","sem tempo","occupee","debordee","pas le temps","busy","no time","swamped"],
+n:{pt:"Ela tá ocupada",fr:"Elle est occupée",en:"She's busy"},
+r:{pt:["Mulher ocupada, gosto. Me encaixa na agenda quando der 😏","Tranquilo. Quando ficar livre me fala.","Força aí. Depois você me conta como foi."],
+fr:["Femme occupée, j'aime ça. Cale-moi dans ton agenda quand tu peux 😏","Pas de souci. Dis-moi quand t'es libre.","Courage. Tu me raconteras après."],
+en:["Busy woman, I like it. Pencil me in when you can 😏","No worries. Let me know when you're free.","Good luck with it. Tell me how it went later."]}},
+{id:"weekend",k:["fim de semana","sabado","domingo","sexta","final de semana","week end","weekend","samedi","dimanche","vendredi","saturday","sunday","friday","plans"],
+n:{pt:"Falaram de planos",fr:"On parle de plans",en:"Talking about plans"},
+r:{pt:["Meu plano é simples: um drink, boa conversa e descobrir se você é tão divertida ao vivo 😏","Sábado tô livre. Topa um café ou um drink?","Que tal a gente trocar o chat por um drink no sábado?"],
+fr:["Mon plan est simple : un verre, une bonne discussion et voir si t'es aussi drôle en vrai 😏","Samedi je suis libre. Un café ou un verre ?","Et si on remplaçait le chat par un verre samedi ?"],
+en:["My plan's simple: a drink, good talk, and finding out if you're this fun in person 😏","I'm free Saturday. Coffee or a drink?","How about we swap the chat for a drink on Saturday?"]}},
+{id:"hi",k:["oi","ola","oie","eae","bom dia","boa noite","salut","coucou","bonjour","bonsoir","hey","hi","hello","hiya"],
+n:{pt:"Ela mandou oi",fr:"Elle dit salut",en:"She said hi"},
+r:{pt:["Oi! Pergunta séria: pizza com abacaxi, sim ou não? Isso decide tudo 😏","Oi! Gostei do teu perfil. O que você faz quando não tá aqui?","Oi, sorriso bonito. Como tá teu dia?"],
+fr:["Salut ! Question sérieuse : pizza ananas, oui ou non ? Ça décide de tout 😏","Salut ! J'aime bien ton profil. Tu fais quoi quand t'es pas ici ?","Salut, joli sourire. Ta journée se passe bien ?"],
+en:["Hey! Serious question: pineapple on pizza, yes or no? Everything depends on it 😏","Hey! Liked your profile. What do you do when you're not on here?","Hi, great smile. How's your day going?"]}},
+{id:"dry",k:[],
+n:{pt:"Resposta seca",fr:"Réponse sèche",en:"Dry reply"},
+r:{pt:["Uau, quanta empolgação 😂 Bora mudar o jogo: me conta a coisa mais louca que você já fez.","Sinto que te peguei num dia corrido. Volto depois?","Ok, então vou ter que me esforçar mais. Desafio aceito 😏"],
+fr:["Waouh, quel enthousiasme 😂 Change de niveau : raconte-moi le truc le plus fou que t'aies fait.","J'ai l'impression de tomber un mauvais jour. Je reviens plus tard ?","Ok, je vais devoir faire mieux. Défi accepté 😏"],
+en:["Wow, the excitement 😂 Let's level up: what's the craziest thing you've ever done?","Feels like I caught you on a busy day. Talk later?","Okay, I'll have to try harder. Challenge accepted 😏"]},
+note:{pt:"Se ela seguir seca 2–3 vezes, invista em outra conversa.",fr:"Si c'est sec 2–3 fois, passe à une autre conversation.",en:"If she stays dry 2–3 times, put your energy elsewhere."}},
+{id:"ask",k:[],
+n:{pt:"Chamar pra sair",fr:"Proposer un rendez-vous",en:"Ask her out"},
+r:{pt:["Chega de chat. Você me deve um drink pela conversa boa, quinta 19h? 😏","Curto conversar com você. Bora tomar um café essa semana?","Acho que a gente ia se dar bem ao vivo. Topa um drink no [lugar]?"],
+fr:["Assez de chat. Tu me dois un verre pour cette conversation, jeudi 19h ? 😏","J'aime bien te parler. Un café cette semaine ?","Je pense qu'on s'entendrait bien en vrai. Un verre au [lieu] ?"],
+en:["Enough texting. You owe me a drink for this great chat, Thursday 7pm? 😏","I like talking to you. Coffee this week?","I think we'd get along in person. Drink at [place]?"]},
+note:{pt:"Melhor hora: depois de uns 10–15 mensagens boas, quando o papo tá quente.",fr:"Le bon moment : après 10–15 bons messages, quand ça accroche.",en:"Best timing: after 10–15 good messages, while it's flowing."}}
+];
+const fallback={pt:["Gostei disso. Me conta mais 😏","Interessante. E o que mais eu devia saber sobre você?","Você é sempre assim ou só comigo?"],fr:["J'aime bien. Raconte-moi plus 😏","Intéressant. Quoi d'autre je devrais savoir sur toi ?","T'es toujours comme ça ou juste avec moi ?"],en:["I like that. Tell me more 😏","Interesting. What else should I know about you?","Are you always like this or just with me?"]};
+
+const P=[
+{pt:["1ª foto: só você, rosto nítido, sorrindo","Sem óculos escuros, sem grupo, sem filtro."],fr:["1re photo : toi seul, visage net, souriant","Pas de lunettes de soleil, pas de groupe, pas de filtre."],en:["Photo 1: just you, clear face, smiling","No sunglasses, no group, no filter."]},
+{pt:["Luz natural","Dia, perto de janela ou na rua. Nada de foto escura."],fr:["Lumière naturelle","Jour, près d'une fenêtre ou dehors. Pas de photo sombre."],en:["Natural light","Daylight, by a window or outside. No dark shots."]},
+{pt:["Uma de corpo inteiro","Mostra estilo e porte. Roupa que te veste bem."],fr:["Une en pied","Montre ton style et ta stature. Une tenue qui te va."],en:["One full-body shot","Shows style and build. Clothes that fit well."]},
+{pt:["Você fazendo algo","Esporte, viagem, cozinhando, tocando. Dá assunto pra ela."],fr:["Toi en action","Sport, voyage, cuisine, musique. Ça lui donne un sujet."],en:["You doing something","Sport, travel, cooking, music. Gives her an opener."]},
+{pt:["Uma social","Com amigos rindo, mas fácil saber qual é você."],fr:["Une sociale","Avec des amis, mais on sait qui tu es."],en:["One social photo","With friends, but obvious which one is you."]},
+{pt:["Sem selfie de espelho de banheiro","E no máximo uma sem camisa, se for no contexto (praia, esporte)."],fr:["Pas de selfie miroir de salle de bain","Et une seule torse nu max, en contexte (plage, sport)."],en:["No bathroom mirror selfies","And at most one shirtless, in context (beach, sport)."]},
+{pt:["Fotos recentes","Do último ano. Ela vai te ver ao vivo."],fr:["Photos récentes","De l'année. Elle va te voir en vrai."],en:["Recent photos","From the last year. She'll meet you in person."]},
+{pt:["4 a 6 fotos","Menos parece fake, mais cansa."],fr:["4 à 6 photos","Moins, ça fait faux ; plus, ça lasse."],en:["4 to 6 photos","Fewer looks fake, more gets tiring."]},
+{pt:["Bio curta com gancho","Ex.: “Faço o melhor churrasco de Bayonne. Prove o contrário.”"],fr:["Bio courte avec une accroche","Ex. : « Meilleur barbecue de Bayonne. Prouve le contraire. »"],en:["Short bio with a hook","E.g. “Best barbecue in town. Prove me wrong.”"]},
+{pt:["Nada de negatividade na bio","Sem “não quero drama”, “sem fake”. Soa amargo."],fr:["Zéro négatif dans la bio","Pas de « pas de prise de tête ». Ça fait aigri."],en:["No negativity in the bio","No “no drama”, “no fakes”. Reads bitter."]},
+{pt:["Instagram coerente","Últimos posts com você, sem só memes ou carros."],fr:["Instagram cohérent","Derniers posts avec toi, pas que des mèmes ou des voitures."],en:["Consistent Instagram","Recent posts show you, not just memes or cars."]}
+];
+
+const D={
+pt:[["Puxe assunto sobre algo do perfil dela","Comente uma foto ou detalhe. Esqueça “oi tudo bem”."],["Brinque, provoque, mas faça perguntas","Confiança é leveza. Interrogatório não."],["Chame pra sair cedo","Depois de 10–15 mensagens boas. Dia, hora e lugar."],["Troque de app","Peça o WhatsApp ou Insta pra combinar."],["Confirme na véspera","“Amanhã de pé? Vai ser divertido.”"],["Primeiro encontro curto e público","Um drink ou café, 1–2 horas. Lugar que você conhece."]],
+fr:[["Ouvre sur un détail de son profil","Commente une photo. Oublie « salut ça va »."],["Taquine, mais pose des questions","La confiance, c'est la légèreté. Pas un interrogatoire."],["Propose vite un rendez-vous","Après 10–15 bons messages. Jour, heure, lieu."],["Change d'appli","Demande son WhatsApp ou Insta pour caler."],["Confirme la veille","« Toujours partante pour demain ? Ça va être sympa. »"],["Premier rendez-vous court et public","Un verre ou un café, 1–2 h. Un endroit que tu connais."]],
+en:[["Open on something from her profile","Comment on a photo. Skip “hey how are you”."],["Tease, but ask questions","Confidence is lightness, not an interrogation."],["Ask her out early","After 10–15 good messages. Day, time, place."],["Switch apps","Ask for WhatsApp or Insta to plan."],["Confirm the day before","“Still on for tomorrow? It'll be fun.”"],["First date short and public","A drink or coffee, 1–2 hours. A spot you know."]]
+};
+const D2={
+pt:[["Chegue no horário e bem vestido","Perfume leve, roupa limpa, unhas feitas."],["Escute mais do que fala","Faça perguntas e lembre do que ela disse nas mensagens."],["Celular no bolso","Atenção total é o maior charme."],["Leia os sinais","Ela se aproxima, ri, toca no seu braço, segura o olhar: tá a fim. Se ela se afasta ou responde curto, diminua o ritmo."],["Pergunte antes de avançar","“Posso te beijar?” é confiante, não fraco. Tudo além disso é decisão dela, e um não encerra o assunto."],["Fim do encontro","Mande mensagem no mesmo dia: “Adorei a noite. Repetimos?”"]],
+fr:[["Arrive à l'heure et bien habillé","Parfum léger, tenue propre, ongles faits."],["Écoute plus que tu ne parles","Pose des questions, rappelle ce qu'elle a dit par message."],["Téléphone dans la poche","L'attention totale, c'est le vrai charme."],["Lis les signaux","Elle se rapproche, rit, touche ton bras, soutient ton regard : elle est intéressée. Si elle recule ou répond court, ralentis."],["Demande avant d'aller plus loin","« Je peux t'embrasser ? » c'est confiant, pas faible. La suite, c'est elle qui décide, et un non clôt le sujet."],["Après le rendez-vous","Écris le jour même : « J'ai adoré la soirée. On remet ça ? »"]],
+en:[["Be on time and well dressed","Light cologne, clean clothes, clean nails."],["Listen more than you talk","Ask questions and remember what she texted."],["Phone in your pocket","Full attention is the real charm."],["Read the signals","She leans in, laughs, touches your arm, holds eye contact: she's into it. If she pulls back or answers short, slow down."],["Ask before you make a move","“Can I kiss you?” is confident, not weak. Anything beyond that is her call, and a no ends it."],["After the date","Text the same day: “Loved tonight. Again soon?”"]]
+};
+
+let L="pt";try{L=localStorage.getItem("wm-lang")||"pt"}catch(e){}
+let tab="reply",checked=new Set([0,1,3,8]),cur=null,txt="";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’']/g," ");
+
+function detect(s){
+  const t=" "+norm(s).replace(/[!?.,;:]/g," ").replace(/\s+/g," ")+" ";
+  let best=null,bs=0;
+  for(const c of C){let sc=0;for(const k of c.k){if(/^[a-z ]+$/.test(k)?t.includes(" "+k+" ")||(k.length>4&&t.includes(k)):t.includes(k))sc+=k.length>3?2:1}
+    if(c.id==="no"&&sc)sc+=5;if(sc>bs){bs=sc;best=c}}
+  if(!best&&norm(s).trim().replace(/[^a-z]/g,"").length<=4)best=C.find(c=>c.id==="dry");
+  return best;
+}
+
+function renderReply(){
+  const t=T[L];
+  const replies=cur?cur.r[L]:txt?fallback[L]:null;
+  $("v-reply").innerHTML=`<label for="msg">${t.lbl}</label>
+  <textarea id="msg" placeholder="${esc(t.ph)}">${esc(txt)}</textarea>
+  <div class="row"><button class="btn" id="go">${t.go}</button><button class="btn ghost" id="clr">${t.clear}</button></div>
+  <div class="chips" aria-label="${esc(t.quick)}"><span class="mood" style="align-self:center">${t.quick}</span>${C.map(c=>`<button class="chip" data-c="${c.id}">${esc(c.n[L])}</button>`).join("")}</div>
+  ${replies?`<div class="thread">
+    ${txt?`<div class="her">${esc(txt)}</div>`:""}
+    <div class="mood">${t.mood} <b>${esc(cur?cur.n[L]:"—")}</b> · ${t.tap}</div>
+    ${replies.map((r,i)=>`<button class="me" data-r="${esc(r)}">${esc(r)}<small>${t.styles[i]}</small></button>`).join("")}
+  </div>${cur&&cur.note?`<div class="note">${esc(cur.note[L])}</div>`:""}`:`<div class="note">${t.tip}</div>`}`;
+  $("go").onclick=()=>{txt=$("msg").value.trim();cur=txt?detect(txt):null;renderReply()};
+  $("clr").onclick=()=>{txt="";cur=null;renderReply()};
+  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cur=C.find(c=>c.id===b.dataset.c);txt="";renderReply()});
+  document.querySelectorAll(".me").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.r)}catch(e){}
+    const sm=b.querySelector("small"),o=sm.textContent;b.classList.add("copied");sm.textContent=t.copied;setTimeout(()=>{b.classList.remove("copied");sm.textContent=o},1400)});
+}
+
+function renderProfile(){
+  const t=T[L],n=checked.size,pct=n/P.length,lvl=Math.min(3,Math.floor(pct*4));
+  const C2=2*Math.PI*40;
+  $("v-profile").innerHTML=`<div class="score"><svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" fill="none" stroke="var(--peach)" stroke-width="10"/><circle cx="46" cy="46" r="40" fill="none" stroke="var(--red)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C2*pct} ${C2}" transform="rotate(-90 46 46)"/><text x="46" y="53" text-anchor="middle" font-family="Unbounded" font-weight="800" font-size="20" fill="var(--ink)">${Math.round(pct*100)}</text></svg>
+  <div><h2>${t.pscore[lvl]}</h2><div style="color:var(--soft)">${n}/${P.length} ${t.pof}</div></div></div>
+  <div style="font-weight:600;margin-bottom:4px">${t.ptitle}</div>
+  ${P.map((p,i)=>`<label class="check"><input type="checkbox" data-i="${i}" ${checked.has(i)?"checked":""}><span>${esc(p[L][0])}<em>${esc(p[L][1])}</em></span></label>`).join("")}`;
+  document.querySelectorAll(".check input").forEach(c=>c.onchange=()=>{const i=+c.dataset.i;c.checked?checked.add(i):checked.delete(i);renderProfile()});
+}
+
+function renderDate(){
+  const t=T[L],li=a=>a.map(s=>`<li><div><b>${esc(s[0])}</b><p>${esc(s[1])}</p></div></li>`).join("");
+  $("v-date").innerHTML=`<h3 style="margin-top:0">${t.dtitle}</h3><ol class="steps">${li(D[L])}</ol><h3>${t.dtitle2}</h3><ol class="steps">${li(D2[L])}</ol>`;
+}
+
+function render(){
+  const t=T[L];document.documentElement.lang=L;
+  $("langs").innerHTML=["pt","fr","en"].map(l=>`<button class="${l===L?"on":""}" data-l="${l}">${l.toUpperCase()}</button>`).join("");
+  $("langs").querySelectorAll("button").forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem("wm-lang",L)}catch(e){}render()});
+  $("tag").textContent=t.tag;$("foot").textContent=t.foot;
+  const ids=["reply","profile","date"];
+  $("tabs").innerHTML=ids.map((id,i)=>`<button class="${id===tab?"on":""}" data-t="${id}">${t.tabs[i]}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  ids.forEach(id=>$("v-"+id).hidden=id!==tab);
+  renderReply();renderProfile();renderDate();
+}
+txt="kkk você é sempre assim?";cur=detect(txt);
+render();
+}
+</script>
+
+<script>
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(r=>{
+    setInterval(()=>r.update(),60*60*1000);
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()});
+  });
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded){reloaded=true;location.reload()}});
+}
+</script>
+</body>
+</html>
