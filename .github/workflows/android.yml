@@ -1,0 +1,38 @@
+name: Build Android (APK + AAB)
+on:
+  push:
+    branches: [wingman]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: Build test APK (signed with sideload test key)
+        working-directory: android
+        env: { VERSION_CODE: "${{ github.run_number }}", SIGN_SIDELOAD: "1" }
+        run: gradle --no-daemon assembleRelease
+      - name: Build AAB for Play Store (unsigned)
+        working-directory: android
+        env: { VERSION_CODE: "${{ github.run_number }}", SIGN_SIDELOAD: "0" }
+        run: gradle --no-daemon bundleRelease
+      - name: Save builds to the wingman-builds branch
+        run: |
+          mkdir -p /tmp/out
+          cp android/app/build/outputs/apk/release/app-release.apk /tmp/out/Wingman-test.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab /tmp/out/Wingman-unsigned.aab
+          echo "${{ github.run_number }}" > /tmp/out/VERSION_CODE
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan wingman-builds
+          git rm -rfq . && git clean -fdxq
+          cp /tmp/out/* .
+          git add -A && git commit -qm "Build ${{ github.run_number }}"
+          git push -f origin wingman-builds

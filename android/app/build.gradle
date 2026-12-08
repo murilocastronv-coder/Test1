@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+def code = (System.getenv("VERSION_CODE") ?: "1").toInteger()
+
+android {
+    namespace 'com.wingmanapp.coach'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.wingmanapp.coach'
+        minSdk 21
+        targetSdk 36
+        versionCode code
+        versionName "1.0." + code
+    }
+    signingConfigs {
+        sideload {
+            storeFile rootProject.file('sideload-test.jks')
+            storePassword 'wingmantest'
+            keyAlias 'test'
+            keyPassword 'wingmantest'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            // APK for testing on your phone is signed with the test key.
+            // The AAB for Play Store is left unsigned here and signed with the private upload key outside GitHub.
+            signingConfig System.getenv("SIGN_SIDELOAD") == "1" ? signingConfigs.sideload : null
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
